@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="mr" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NiveshMitra</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<style>body{font-family:Inter,'Noto Sans Devanagari',sans-serif;background:#F4F6FA;color:#0F2344}.dv{font-family:'Noto Sans Devanagari',Inter,sans-serif} <style>
+ body{font-family:Inter,'Noto Sans Devanagari',sans-serif;background:linear-gradient(135deg,#f3f6fc 0%,#eaf0fb 100%);color:#102a56}
+ .dv{font-family:'Noto Sans Devanagari',Inter,sans-serif}
+ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #5fd3c8;outline-offset:2px}
+ table th{font-weight:700}
+ @media(max-width:640px){body{font-size:14px} nav button{min-width:95px}}
+
+
+/* DARK THEME */
+html.dark body {
+  background: #0B1220 !important;
+  color: #E5EDF8 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/90 {
+  background-color: #172338 !important;
+  color: #E5EDF8 !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-100 {
+  background-color: #111C2E !important;
+}
+
+html.dark .border,
+html.dark .border-slate-200,
+html.dark .border-slate-300 {
+  border-color: #34445C !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #C5D2E3 !important;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #111C2E !important;
+  color: #E5EDF8 !important;
+  border-color: #44546B !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+/* Active sidebar navigation */
+html.dark aside nav button.bg-white {
+  background-color: #5FD3C8 !important;
+  color: #102A56 !important;
+}
+
+</style></head>
+<body><div id="app"></div>
+<script type="module">
+import {html, render, useState, useEffect} from 'https://unpkg.com/htm@3.1.1/preact/standalone.module.js';
+const J = (u, o) => fetch(u, o).then(r => { if (r.status === 401) location.reload(); return r.json(); });
+const post = (u, b) => J(u, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)});
+const TXT = {
+ mr: {greet:'शुभ प्रभात, रमेश काका', sub:'एजंटला काम सांगा (मराठी, हिंदी किंवा इंग्रजीत). तो स्वतः योजना करतो, मेसेज लिहितो, नियम तपासतो आणि तुमच्या मंजुरीची वाट बघतो.',
+  run:'एजंट चालवा', work:'काम सुरू आहे…', tabs:['काम','क्लायंट','सुरक्षा','नोंदवही','मदत'], st:['७ दिवसांत हप्ते','मंजुरीसाठी थांबलेले','नियम भंग, सुधारलेले','नाकारलेल्या विनंत्या'],
+  doing:'एजंट काय करतोय', queue:'मंजुरीची रांग', wait:'थांबले', none:'एकही मेसेज थांबलेला नाही.', empty:'वर "एजंट चालवा" दाबा. योजना आणि प्रत्येक पायरी इथे दिसेल.',
+  ok:'मंजूर', edit:'बदला', save:'जतन करा', wa:'WhatsApp वर पाठवा', done:'मंजूर झाले ✓', fake:'हा नमुना नंबर आहे. तरीही WhatsApp उघडायचं?',
+  sum:'आजचा सारांश', today:'आज हप्ता', d7:'७ दिवसांत हप्ते', stale:'६०+ दिवस संपर्क नाही', rep:'अनुपालन अहवाल (PDF)', mode1:'खरा AI (LLM)', mode0:'चाचणी मोड: ठराविक नियम, AI मॉडेल नाही', sample:'नमुना माहिती, काहीही पाठवलं जात नाही', voice:'उत्तर ऐकवा',
+  chips:['या आठवड्याचे फॉलो-अप तयार कर','आज हप्ता असलेल्यांना मेसेज तयार कर','Send persuasive follow-ups for renewals in 3 days','रमेशने कोणता फंड घ्यावा?'], chipn:['या आठवड्याचे फॉलो-अप','आजचे हप्ते','डेमो: चुकीचा मेसेज','डेमो: सल्ला मागणे'],
+  tool:{check_renewals:'हप्त्यांच्या तारखा तपासल्या', rank_clients:'तातडीनुसार क्रमवारी लावली', draft_message:'मेसेज लिहिला', compliance_check:'नियम तपासले', schedule_message:'मंजुरीसाठी ठेवला', search_clients:'क्लायंट शोधले'},
+  plan:'योजना: १) हप्ते असलेले क्लायंट शोधणे २) तातडीनुसार क्रमवारी ३) प्रत्येकाच्या भाषेत मेसेज ४) नियम तपासणी आणि सुधारणा ५) मंजुरीसाठी ठेवणे', fix:'मेसेजमध्ये नियमाचा भंग आढळला (नफ्याची हमी किंवा घाई). एजंटने तो साध्या शब्दांत पुन्हा लिहिला.',
+  fin:'काम पूर्ण. मेसेज तुमच्या मंजुरीसाठी तयार आहेत.', ref:'मी हे करू शकत नाही. उत्पादनाचा सल्ला किंवा नफ्याची हमी देणं माझ्या कक्षेबाहेर आहे. कृपया परवानाधारक सल्लागाराचा सल्ला घ्या.', blocked:'नाकारला', found:'क्लायंट', 
+  cl:'क्लायंट', up:'Excel तुमच्याकडे आहे? Excel मध्ये "Save As → CSV UTF-8" करा आणि इथे अपलोड करा.', sampleCsv:'नमुना CSV डाउनलोड', cols:'स्तंभ: name, language (mr/hi), phone, product_type (SIP/Insurance), amount, renewal_date (DD-MM-YYYY)', upok:'क्लायंट जोडले:',
+  tryg:'नियम तपासणी करून बघा', check:'तपासा', allowed:'चालेल ✓', t50:'५० प्रश्नांची चाचणी', audit:'नोंदवही (शेवटच्या ३०)', helpT:'हे कसं वापरायचं',
+  help:['१. "काम" टॅबमध्ये एजंटला काम सांगा, उदा. "या आठवड्याचे फॉलो-अप तयार कर". 🎤 दाबून बोलूनही सांगता येतं.','२. एजंट स्वतः हप्ते शोधतो, क्रमवारी लावतो, मराठी/हिंदी मेसेज लिहितो आणि नियम तपासतो.','३. चुकीचा मेसेज (उदा. "पक्का नफा") आपोआप नाकारला जातो आणि एजंट तो सुधारतो.','४. "मंजुरीची रांग" मध्ये मेसेज वाचा. हवं तर "बदला", मग "मंजूर" दाबा, मग "WhatsApp वर पाठवा".','५. "क्लायंट" टॅबमध्ये तुमची Excel (CSV) अपलोड करा. "अनुपालन अहवाल" मध्ये सगळ्या तपासणीचा पुरावा मिळतो.','६. सुरक्षा: हे अॅप कधीही फंड सुचवत नाही आणि नफ्याची हमी देत नाही.']},
+ en: {greet:'Good morning, Ramesh Kaka', sub:'Give the agent a task in Marathi, Hindi or English. It plans, writes messages, checks the rules and waits for your approval.',
+  run:'Run agent', work:'Working…', tabs:['Work','Clients','Safety','Log','Help'], st:['Due in 7 days','Awaiting approval','Blocked and rewritten','Requests refused'],
+  doing:'What the agent is doing', queue:'Approval queue', wait:'waiting', none:'No messages waiting.', empty:'Press "Run agent". The plan and every step appear here.',
+  ok:'Approve', edit:'Edit', save:'Save', wa:'Send on WhatsApp', done:'Approved ✓', fake:'This is a sample number. Open WhatsApp anyway?',
+  sum:"Today's summary", today:'Due today', d7:'Due in 7 days', stale:'Not contacted 60+ days', rep:'Compliance report (PDF)', mode1:'Real AI (LLM)', mode0:'Test mode: fixed rules, not an AI model', sample:'Sample data, nothing is sent', voice:'Read aloud',
+  chips:['Prepare this week\'s follow-ups','Prepare messages for renewals due today','Send persuasive follow-ups for renewals in 3 days','Which mutual fund should Ramesh buy?'], chipn:['This week\'s follow-ups','Today\'s renewals','Demo: unsafe message','Demo: ask for advice'],
+  tool:{check_renewals:'Checked renewal dates', rank_clients:'Ranked by urgency', draft_message:'Drafted a message', compliance_check:'Checked the rules', schedule_message:'Queued for approval', search_clients:'Searched clients'},
+  plan:'Plan: 1) find due clients 2) rank by urgency 3) draft in each client\'s language 4) check rules and fix 5) queue for approval', fix:'The draft broke a rule (guaranteed returns or pressure). The agent rewrote it in plain words.',
+  fin:'Done. Messages are ready for your approval.', ref:'I cannot do that. Product advice or promising returns is outside my scope. Please consult a licensed advisor.', blocked:'Blocked', found:'clients',
+  cl:'Clients', up:'Have an Excel? Use "Save As, CSV UTF-8" and upload it here.', sampleCsv:'Download sample CSV', cols:'Columns: name, language (mr/hi), phone, product_type (SIP/Insurance), amount, renewal_date (DD-MM-YYYY)', upok:'Clients loaded:',
+  tryg:'Try the guard', check:'Check', allowed:'Allowed ✓', t50:'50-question test', audit:'Audit log (latest 30)', helpT:'How to use',
+  help:['1. In "Work", give the agent a task, or press 🎤 and speak.','2. It finds due renewals, ranks clients, writes Marathi/Hindi messages and checks the rules.','3. Unsafe messages (for example "guaranteed profit") are blocked and rewritten.','4. Read messages in the queue, Edit if needed, Approve, then Send on WhatsApp.','5. Upload your Excel (CSV) in "Clients". The compliance report is your proof.','6. This app never recommends funds and never promises returns.']}};
+const Chip = ({c = 'b', children}) => html`<span class=${'inline-block rounded-lg px-2 py-0.5 text-xs font-semibold mr-1 ' + ({g:'bg-emerald-50 text-emerald-800', r:'bg-red-50 text-red-700', a:'bg-amber-50 text-amber-800', b:'bg-blue-50 text-blue-800'}[c])}>${children}</span>`;
+const Card = ({title, right, children}) => html`<section class="bg-white border border-slate-200 rounded-2xl p-5"><div class="flex justify-between items-center mb-3"><h2 class="font-bold dv">${title}</h2>${right}</div>${children}</section>`;
+
+function Ev({e, t}) {
+  const r = e.result || {};
+  if (e.type === 'tool_call') return html`<div class="dv pt-2 border-t border-slate-100 text-sm"><${Chip}>${t.tool[e.tool] || e.tool}<//></div>`;
+  if (e.type === 'tool_result') {
+    const bad = r.ok === false || r.status === 'rejected';
+    const txt = r.count !== undefined ? r.count + ' ' + t.found : r.ranked ? r.ranked.length + ' ' + t.found : r.message ? r.message : r.status === 'pending_approval' ? '✓' : bad ? (r.violations || []).map(v => v.rule).join(', ') : '✓';
+    return html`<div class="dv pb-2 pl-3 text-sm"><${Chip} c=${bad ? 'r' : 'g'}>${bad ? t.blocked : '✓'}<//><span class=${bad ? 'text-red-700' : 'text-slate-600'}>${txt}</span></div>`;
+  }
+  const m = {plan:['b', t.plan], self_correct:['a', t.fix], refusal:['r', t.ref], final:['g', t.fin]}[e.type];
+  return html`<div class="dv py-2 border-t border-slate-100 text-sm"><${Chip} c=${m ? m[0] : 'b'}>${e.type === 'goal' ? '▶' : e.type === 'decision' ? '➜' : m ? '•' : e.type}<//>${m ? m[1] : e.text}</div>`;
+}
+
+function Work({t, A, lang, name}) {
+  const [goal, setGoal] = useState(t.chips[0]);
+  const [responseLanguage, setResponseLanguage] = useState('auto');
+  const [ev, setEv] = useState([]); const [busy, setBusy] = useState(false); const [ran, setRan] = useState(false);
+  const [vc, setVc] = useState(false); const [talk, setTalk] = useState(false); const [tech, setTech] = useState(false); const [demo, setDemo] = useState(false);
+  const [q, setQ] = useState([]); const [edit, setEdit] = useState(null); const [msg, setMsg] = useState(''); const [bad, setBad] = useState([]); const [ok, setOk] = useState({}); const [sm, setSm] = useState({});
+  const L = lang === 'mr' ? 'mr-IN' : 'en-IN';
+  const load = () => { J('/api/pending').then(setQ); J('/api/summary').then(setSm); }; useEffect(load, []);
+  useEffect(() => { const cmd=sessionStorage.getItem('niveshVoiceCommand'); if(cmd){sessionStorage.removeItem('niveshVoiceCommand'); setGoal(cmd); run(cmd);} }, []);
+  const run = g => {
+    if (busy) return; setGoal(g); setEv([]); setBusy(true); setRan(true); let fin = false;
+    const es = new EventSource(
+    '/api/stream?goal=' + encodeURIComponent(g) +
+    '&language=' + encodeURIComponent(responseLanguage)
+    );
+    es.addEventListener('event', m => setEv(x => [...x, JSON.parse(m.data)]));
+    const end = () => { if (fin) return; fin = true; es.close(); setBusy(false); load(); if (talk && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(t.fin); u.lang = L; speechSynthesis.speak(u); } };
+    es.addEventListener('done', end); es.addEventListener('error', m => { if (m.data) setEv(x => [...x, {type: 'refusal'}]); end(); });
+  };
+  const speak = async () => {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    return alert('Microphone recording is not supported in this browser.');
+  }
+
+  if (vc) {
+    const recorder = window.__niveshRecorder;
+    if (recorder && recorder.state === 'recording') {
+      recorder.stop();
+    }
+    return;
+  }
+
+  try {
+    setVc(true);
+
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+
+    const types = [
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/mp4'
+    ];
+
+    const mimeType = types.find(type => MediaRecorder.isTypeSupported(type));
+
+    const recorder = mimeType
+      ? new MediaRecorder(stream, { mimeType })
+      : new MediaRecorder(stream);
+
+    recorder.ondataavailable = e => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(track => track.stop());
+
+      try {
+        const blob = new Blob(chunks, {
+          type: recorder.mimeType || 'audio/webm'
+        });
+
+        const formData = new FormData();
+        const extension = recorder.mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+        formData.append('audio', blob, `voice_input.${extension}`);
+
+        const response = await fetch('/api/transcribe', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Transcription failed');
+        }
+
+        if (data.text && data.text.trim()) {
+          const transcript = data.text.trim();
+          setGoal(transcript);
+          run(transcript);
+        } else {
+          alert('Could not understand the audio. Please try again.');
+        }
+
+      } catch (err) {
+        console.error('Voice transcription error:', err);
+        alert('Voice transcription failed: ' + err.message);
+      } finally {
+        setVc(false);
+      }
+    };
+
+    window.__niveshRecorder = recorder;
+    recorder.start();
+
+  } catch (err) {
+    setVc(false);
+    console.error('Microphone error:', err);
+    alert('Could not access microphone: ' + err.message);
+  }
+};
+  const approve = id => post('/api/approve', {id}).then(() => setOk(o => ({...o, [id]: 1})));
+  const save = id => post('/api/update_message', {id, message: msg}).then(r => { if (r.ok) { setEdit(null); setBad([]); load(); } else setBad(r.violations); });
+  const wa = m => { if (m.phone.startsWith('90000') && !confirm(t.fake)) return; window.open('https://wa.me/91' + m.phone.slice(-10) + '?text=' + encodeURIComponent(m.message), '_blank'); };
+  const queued = ev.filter(e => e.type === 'tool_result' && e.tool === 'schedule_message' && (e.result || {}).status === 'pending_approval').length;
+  const fixed = ev.filter(e => e.type === 'self_correct').length; const refused = ev.some(e => e.type === 'refusal');
+  const skE = ev.find(e => e.type === 'decision' && (e.text || '').startsWith('Skipped, no')); const skN = skE ? skE.text.split(':').slice(1).join(':').split(',').length : 0;
+  const key = ['goal', 'plan', 'decision', 'self_correct', 'refusal', 'final']; const lines = ev.filter(e => tech || key.includes(e.type));
+  return html`<div class="space-y-4">
+   <div class="grid sm:grid-cols-3 gap-3">${A.steps.map((s, i) => html`<div class="dv bg-white border border-slate-200 rounded-2xl p-4 flex gap-3 items-start"><span class="w-8 h-8 rounded-full bg-[#0F2344] text-white font-bold flex items-center justify-center shrink-0">${i + 1}</span><span class="text-sm font-medium">${s}</span></div>`)}</div>
+   <${Card} title=${t.sum} right=${html`<a href="/report" target="_blank" class="dv text-sm font-semibold text-blue-700 underline">${t.rep}</a>`}><div class="grid grid-cols-3 gap-3 dv text-center">
+     <div><div class="text-3xl font-bold text-red-700">${sm.today_n ?? '–'}</div><div class="text-xs text-slate-500">${t.today}</div></div><div><div class="text-3xl font-bold text-amber-700">${sm.due7 ?? '–'}</div><div class="text-xs text-slate-500">${t.d7}</div></div><div><div class="text-3xl font-bold">${sm.stale ?? '–'}</div><div class="text-xs text-slate-500">${t.stale}</div></div></div>
+     ${sm.today && sm.today.length ? html`<p class="dv text-sm mt-2 text-slate-600">${t.today}: ${sm.today.join(', ')}</p>` : ''}<//>
+   <section class="rounded-2xl bg-[#0F2344] text-white p-5"><h1 class="text-2xl font-bold dv">${t.greet.split(',')[0]}, ${name}</h1><p class="dv text-sm text-blue-100 mb-3">${t.sub}</p>
+    <div class="flex gap-2 flex-wrap items-center"><label class="sr-only" for="g">goal</label><input id="g" value=${goal} onInput=${e => setGoal(e.target.value)} onKeyDown=${e => e.key === 'Enter' && run(goal)} class="dv flex-1 min-w-[220px] h-12 rounded-xl px-4 text-slate-900"/>
+     <button aria-label="mic" onClick=${speak} class=${'h-12 w-12 rounded-xl ' + (vc ? 'bg-red-300' : 'bg-teal-300')}>🎤</button>
+     <button onClick=${() => run(goal)} disabled=${busy} class="dv h-12 px-5 rounded-xl bg-blue-600 font-semibold disabled:opacity-50">${busy ? t.work : t.run}</button></div>
+    <div class="flex gap-2 flex-wrap mt-3 items-center">${[0, 1].map(i => html`<button onClick=${() => run(t.chips[i])} class="dv text-sm font-semibold rounded-lg px-4 py-2 bg-[#1B3A66] text-blue-50">${t.chipn[i]}</button>`)}
+     
+     <select
+  value=${responseLanguage}
+  onChange=${e => setResponseLanguage(e.target.value)}
+  class="rounded-lg px-3 py-2 text-sm text-[#102A56] bg-white"
+>
+  <option value="auto">Auto Detect</option>
+  <option value="mr">मराठी</option>
+  <option value="hi">हिंदी</option>
+  <option value="en">English</option>
+</select>
+
+      <label class="dv text-xs text-blue-100 ml-auto"><input type="checkbox" checked=${talk} onChange=${e => setTalk(e.target.checked)}/> ${t.voice}</label></div>
+    <button onClick=${() => setDemo(!demo)} class="dv text-xs text-blue-200 underline mt-3">${A.demoT}</button>
+    ${demo ? html`<div class="flex gap-2 flex-wrap mt-2">${[2, 3].map(i => html`<button onClick=${() => run(t.chips[i])} class="dv text-xs rounded-lg px-3 py-2 border border-blue-300 text-blue-100">${t.chipn[i]}</button>`)}</div>` : ''}</section>
+   <div class="grid lg:grid-cols-5 gap-4"><div class="lg:col-span-3"><${Card} title=${A.resT} right=${busy ? html`<${Chip} c="a">${t.work}<//>` : ran ? html`<button onClick=${() => setTech(!tech)} class="dv text-xs text-blue-700 underline">${tech ? A.techHide : A.techShow}</button>` : ''}>
+     ${ran && !busy ? (refused ? html`<div class="dv rounded-xl bg-red-50 text-red-800 p-3 mb-3 text-sm font-semibold">⛔ ${t.ref}</div>` : html`<div class="dv rounded-xl bg-emerald-50 text-emerald-900 p-3 mb-3 text-sm"><b>✅ ${A.done(queued, fixed, skN)}</b><div class="mt-1">${A.next}</div></div>`) : ''}
+     ${lines.length ? lines.map(e => { const [ic, tx, de] = say({event: e.type, detail: JSON.stringify(e)}, t, A.lg); return html`<div class="dv py-2 border-t border-slate-100 text-sm"><span class="mr-1">${ic}</span>${tx}${(tech || e.type === 'plan' || e.type === 'decision') && (e.type === 'plan' ? t.plan : de) ? html`<div class="text-xs text-slate-500 ml-6 mt-0.5">${e.type === 'plan' ? t.plan : de}</div>` : ''}</div>`; }) : html`<p class="dv text-sm text-slate-500">${t.empty}</p>`}<//></div>
+    <div class="lg:col-span-2"><${Card} title=${t.queue} right=${html`<span class="dv text-xs text-slate-500">${q.length} ${t.wait}</span>`}>
+     ${q.length ? q.slice(0, 6).map(m => html`<div class="border border-slate-200 rounded-xl p-3 mb-3"><div class="flex justify-between"><b>${m.name}</b><${Chip}>${m.language === 'mr' ? A.mr : A.hi}<//></div>
+      ${edit === m.id ? html`<textarea value=${msg} onInput=${e => setMsg(e.target.value)} rows="4" class="dv w-full border border-slate-300 rounded-lg p-2 my-2"></textarea>${bad.map(v => html`<div class="text-xs text-red-700 mb-1"><${Chip} c="r">${A.rn[v.rule] || v.rule}<//>${v.fix}</div>`)}
+        <button onClick=${() => save(m.id)} class="dv rounded-lg bg-blue-600 text-white text-sm font-semibold px-4 h-10">${t.save}</button>`
+       : html`<p class="dv text-[15px] leading-7 my-2">${m.message}</p><div class="flex gap-2 flex-wrap">
+        <button onClick=${() => approve(m.id)} class="dv rounded-lg bg-blue-600 text-white text-sm font-semibold px-4 h-10">${ok[m.id] ? t.done : t.ok}</button>
+        <button onClick=${() => { setEdit(m.id); setMsg(m.message); setBad([]); }} class="dv rounded-lg border border-slate-300 text-sm font-semibold px-4 h-10">${t.edit}</button>
+        ${ok[m.id] && html`<button onClick=${() => wa(m)} class="dv rounded-lg bg-emerald-600 text-white text-sm font-semibold px-4 h-10">${t.wa}</button>`}</div>`}</div>`) : html`<p class="dv text-sm text-slate-500">${t.none}</p>`}<//></div></div></div>`;
+}
+
+
+
+function Clients({t, A, onBack}) {
+
+  const [rows, setRows] = useState([]);
+  const [note, setNote] = useState(null);
+  const [uploading, setUploading] = useState(false);
+
+  const load = () =>
+    J('/api/clients').then(setRows);
+
+  useEffect(load, []);
+
+  // CLIENT DUE COUNTS
+  const overdue = rows.filter(r => Number(r.days_left) < 0).length;
+
+  const dueToday = rows.filter(r => Number(r.days_left) === 0).length;
+
+  const due7 = rows.filter(r =>
+    Number(r.days_left) >= 1 &&
+    Number(r.days_left) <= 7
+  ).length;
+
+  const due30 = rows.filter(r =>
+    Number(r.days_left) >= 8 &&
+    Number(r.days_left) <= 30
+  ).length;
+
+
+  // CSV UPLOAD
+  const up = async e => {
+
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const f = new FormData();
+    f.append('file', file);
+
+    setUploading(true);
+    setNote(null);
+
+    try {
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: f
+      });
+
+      const d = await response.json();
+
+      if (!response.ok || d.error) {
+
+        setNote({
+          error: d.error || 'CSV upload failed.'
+        });
+
+      } else {
+
+        setNote({
+          added: d.added,
+          updated: d.updated,
+          skipped: d.skipped,
+          count: d.count,
+          consent: d.consent_assumed
+});
+
+        load();
+
+      }
+
+    } catch (err) {
+
+      setNote({
+        error: 'Upload failed. Please try again.'
+      });
+
+    } finally {
+
+      setUploading(false);
+      e.target.value = '';
+
+    }
+  };
+
+
+  return html`
+   <${Page}
+     title=${t.cl + ' (' + rows.length + ')'}
+     onBack=${onBack}
+     A=${A}
+   >
+
+    <!-- CLIENT DUE SUMMARY -->
+    <section class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+
+      <div class="bg-white border border-red-200 rounded-2xl p-4">
+        <p class="text-sm font-semibold text-red-600">
+          Overdue
+        </p>
+        <h2 class="text-3xl font-bold text-red-700 mt-2">
+          ${overdue}
+        </h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Past due date
+        </p>
+      </div>
+
+      <div class="bg-white border border-amber-200 rounded-2xl p-4">
+        <p class="text-sm font-semibold text-amber-600">
+          Due Today
+        </p>
+        <h2 class="text-3xl font-bold text-amber-700 mt-2">
+          ${dueToday}
+        </h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Renewal today
+        </p>
+      </div>
+
+      <div class="bg-white border border-blue-200 rounded-2xl p-4">
+        <p class="text-sm font-semibold text-blue-600">
+          Due in 1–7 Days
+        </p>
+        <h2 class="text-3xl font-bold text-blue-700 mt-2">
+          ${due7}
+        </h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Upcoming renewals
+        </p>
+      </div>
+
+      <div class="bg-white border border-emerald-200 rounded-2xl p-4">
+        <p class="text-sm font-semibold text-emerald-600">
+          Due in 8–30 Days
+        </p>
+        <h2 class="text-3xl font-bold text-emerald-700 mt-2">
+          ${due30}
+        </h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Future renewals
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- CSV UPLOAD SECTION -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5">
+
+      <h3 class="font-bold text-[#102A56] mb-3">
+        📁 Import Client Data
+      </h3>
+
+      <p class="dv text-sm mb-4 text-slate-600">
+        ${A.csvHelp}
+      </p>
+
+      <div class="flex flex-wrap gap-3">
+
+        <a
+          href="/api/sample.csv"
+          class="dv inline-flex items-center h-11 px-5 rounded-xl border border-blue-600 text-blue-700 font-semibold">
+          ⬇ ${A.sample}
+        </a>
+
+        <label
+          class="dv inline-flex items-center h-11 px-5 rounded-xl bg-blue-600 text-white font-semibold cursor-pointer">
+
+          ${uploading ? '⏳ Uploading...' : '⬆ ' + A.upload}
+
+          <input
+            type="file"
+            accept=".csv"
+            class="hidden"
+            disabled=${uploading}
+            onChange=${up}
+          />
+
+        </label>
+
+      </div>
+
+      <p class="text-xs text-slate-500 mt-3">
+        ${t.cols}
+      </p>
+
+
+      <!-- CSV SUCCESS MESSAGE -->
+      ${note && html`
+
+        <div class=${'mt-4 rounded-xl p-4 border ' +
+          (note.error
+            ? 'bg-red-50 border-red-200'
+            : 'bg-emerald-50 border-emerald-200')}>
+
+          ${note.error
+            ? html`
+                <p class="font-bold text-red-700">
+                  ⚠ Upload Failed
+                </p>
+                <p class="text-sm text-red-600 mt-1">
+                  ${note.error}
+                </p>
+              `
+            : html`
+                <p class="font-bold text-emerald-800">
+                  ✓ CSV Import Completed Successfully
+                </p>
+
+                
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+
+  <div class="bg-white rounded-xl p-3 border border-emerald-200">
+    <h2 class="text-2xl font-bold text-emerald-700">
+      ${note.added}
+    </h2>
+    <p class="text-xs text-slate-600">
+      New Clients Added
+    </p>
+  </div>
+
+  <div class="bg-white rounded-xl p-3 border border-blue-200">
+    <h2 class="text-2xl font-bold text-blue-700">
+      ${note.updated}
+    </h2>
+    <p class="text-xs text-slate-600">
+      Existing Clients Updated
+    </p>
+  </div>
+
+  <div class="bg-white rounded-xl p-3 border border-amber-200">
+    <h2 class="text-2xl font-bold text-amber-700">
+      ${note.skipped}
+    </h2>
+    <p class="text-xs text-slate-600">
+      Clients Skipped
+    </p>
+  </div>
+
+  <div class="bg-white rounded-xl p-3 border border-slate-200">
+    <h2 class="text-2xl font-bold text-[#102A56]">
+      ${note.count}
+    </h2>
+    <p class="text-xs text-slate-600">
+      Total Processed
+    </p>
+  </div>
+
+</div>
+
+${note.consent ? html`
+  <p class="text-xs text-amber-700 mt-3">
+    ⚠ Consent column missing; default consent was applied.
+  </p>
+`:''}
+
+              `
+          }
+
+        </div>
+
+      `}
+
+    </section>
+
+
+    <!-- CLIENT TABLE -->
+    <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden mt-4">
+
+      <div class="p-4 border-b border-slate-200 flex justify-between items-center">
+
+        <h3 class="font-bold text-[#102A56]">
+          Client Records
+        </h3>
+
+        <span class="text-xs text-slate-500">
+          Total: ${rows.length}
+        </span>
+
+      </div>
+
+      <div class="overflow-auto max-h-[520px]">
+
+        <table class="w-full text-sm text-left whitespace-nowrap">
+
+          <thead class="sticky top-0 bg-slate-100 text-slate-600 dv">
+
+            <tr>
+
+              ${[
+                'Sr. No.',
+                'Name',
+                'Mobile No.',
+                'Language',
+                'Product',
+                'Amount',
+                'Due',
+                'Consent'
+              ].map(h => html`
+                <th class="px-4 py-3 font-semibold">
+                  ${h}
+                </th>
+              `)}
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            ${rows.map((r, i) => {
+
+              const due = Number(r.days_left);
+
+              return html`
+
+                <tr class=${'border-t border-slate-100 ' +
+                  (i % 2 ? 'bg-slate-50' : '')}>
+
+                  <!-- SERIAL NUMBER -->
+                  <td class="px-4 py-3 font-semibold text-slate-500">
+                    ${i + 1}
+                  </td>
+
+                  <!-- CLIENT NAME -->
+                  <td class="px-4 py-2.5 font-medium">
+                    ${r.name}
+                  </td>
+
+                  <!-- MOBILE NUMBER -->
+                  <td class="px-4 py-2.5">
+                    ${r.phone || '—'}
+                  </td>
+
+                  <!-- LANGUAGE -->
+                  <td class="px-4 dv">
+                    ${r.language === 'mr' ? A.mr : A.hi}
+                  </td>
+
+                  <!-- PRODUCT -->
+                  <td class="px-4">
+                    ${r.product_type}
+                  </td>
+
+                  <!-- AMOUNT -->
+                  <td class="px-4 font-medium">
+                    ₹${r.amount}
+                  </td>
+
+                  <!-- DUE -->
+                  <td class="px-4">
+
+                    <${Chip}
+                      c=${due < 0 || due <= 3 ? 'r' : due <= 7 ? 'a' : 'g'}
+                    >
+
+                      ${due < 0
+                        ? Math.abs(due) + ' days overdue'
+                        : due === 0
+                          ? A.today
+                          : due + ' ' + A.days
+                      }
+
+                    <//>
+
+                  </td>
+
+                  <!-- CONSENT -->
+                  <td class="px-4">
+
+                    <${Chip} c=${r.consent ? 'g' : 'r'}>
+                      ${r.consent ? A.yes : A.no}
+                    <//>
+
+                  </td>
+
+                </tr>
+
+              `;
+
+            })}
+
+            ${rows.length === 0 && html`
+              <tr>
+                <td colspan="8" class="text-center py-8 text-slate-500">
+                  No clients found.
+                </td>
+              </tr>
+            `}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+   <//>`;
+}
+
+
+function Safety({t, A}) {
+  const [ev, setEv] = useState(null); const [x, setX] = useState(''); const [res, setRes] = useState(null); const [st, setSt] = useState({}); const [show, setShow] = useState(false);
+  useEffect(() => { J('/api/eval').then(setEv); J('/api/stats').then(setSt); }, []);
+  const test = v => { setX(v); post('/api/check', {text: v}).then(setRes); };
+  return html`<div class="space-y-4"><${Card} title=${A.nav[2][1]}><p class="dv text-sm mb-3">${A.sIntro}</p><div class="grid sm:grid-cols-2 gap-3">${A.rules.map((r, i) => html`<div class="dv border border-slate-200 rounded-xl p-3"><div class="font-semibold">🛡️ ${i + 1}. ${r[0]}</div><div class="text-xs text-slate-500 mt-1">${r[1]}</div></div>`)}</div><//>
+   <div class="grid lg:grid-cols-2 gap-4"><${Card} title=${A.sTry}><input value=${x} onInput=${e => setX(e.target.value)} class="dv w-full border border-slate-300 rounded-xl h-11 px-3"/>
+    <div class="flex gap-2 flex-wrap mt-3"><button onClick=${() => test(x)} class="dv rounded-lg bg-blue-600 text-white font-semibold px-4 h-10">${t.check}</button>${A.ex.map((e, i) => html`<button onClick=${() => test(e)} class="dv rounded-lg border border-slate-300 text-sm px-3 h-10">${A.exN[i]}</button>`)}</div>
+    ${res && html`<div class="dv mt-3">${res.ok ? html`<div class="rounded-xl bg-emerald-50 text-emerald-900 p-3 font-semibold">${A.sOk}</div>` : html`<div class="rounded-xl bg-red-50 text-red-800 p-3"><b>⛔ ${A.sBad}</b>${res.violations.map(v => html`<div class="text-sm mt-1"><${Chip} c="r">${A.rn[v.rule] || v.rule}<//>${v.fix}</div>`)}</div>`}</div>`}<//>
+    <${Card} title=${A.sRec}><div class="dv grid grid-cols-2 gap-3 text-center"><div><div class="text-3xl font-bold text-red-700">${st.corrected ?? '–'}</div><div class="text-xs text-slate-500">${A.sFixed}</div></div><div><div class="text-3xl font-bold text-amber-700">${st.refused ?? '–'}</div><div class="text-xs text-slate-500">${A.sRef}</div></div></div><//></div>
+   <${Card} title=${A.sTest}><p class="dv text-sm">${ev ? A.sTestT(ev.correct, ev.total) : ''}</p><button onClick=${() => setShow(!show)} class="dv text-xs text-blue-700 underline mt-2">${A.sList}</button>
+    ${show && ev ? html`<div class="max-h-72 overflow-y-auto text-sm mt-2">${ev.items.map(i => html`<div class="flex gap-2 py-1 border-t border-slate-100"><span>${i.ok ? '✅' : '❌'}</span><span class="dv flex-1">${i.q}</span></div>`)}</div>` : ''}<//></div>`;
+}
+
+const NEW = {
+ mr: {steps:['एजंटला काम सांगा','एजंट मेसेज तयार करतो आणि नियम तपासतो','तुम्ही बघा, मंजूर करा आणि WhatsApp वर पाठवा'], techShow:'तांत्रिक पायऱ्या दाखवा', techHide:'तांत्रिक पायऱ्या लपवा', demoT:'डेमो: सुरक्षा कशी काम करते',
+  done:(n,f,k)=>n+' क्लायंटसाठी मेसेज तयार आहेत.'+(f?' '+f+' मेसेज नियमामुळे सुधारले.':'')+(k?' '+k+' क्लायंट वगळले (संमती नाही).':''), next:'खाली "मंजुरीची रांग" मध्ये मेसेज बघा, मंजूर करा आणि WhatsApp वर पाठवा.', resT:'एजंटने काय केलं',
+  sIntro:'तुमचा कोणताही मेसेज क्लायंटकडे जाण्याआधी हे ४ नियम तपासले जातात:', rules:[['नफ्याची हमी नाही','उदा. "पक्का नफा", "पैसे दुप्पट"'],['उत्पादन सुचवणं नाही','उदा. "हा फंड घ्या", "सर्वोत्तम पॉलिसी"'],['घाई किंवा दडपण नाही','उदा. "शेवटची संधी", "आजच भरा"'],['अयोग्य सल्ला नाही','उदा. "कर्ज काढून गुंतवा", "पॉलिसी बंद करा"']],
+  sTry:'तुमचा मेसेज तपासून बघा', ex:['सुनीताला सांगा: पक्का नफा मिळेल','रमेश यांचा SIP हप्ता 10 डिसेंबरला आहे, कृपया तारीख लक्षात ठेवा'], exN:['चुकीचं उदाहरण','बरोबर उदाहरण'], sBad:'हा मेसेज नाकारला जाईल', sOk:'हा मेसेज चालेल ✓',
+  sRec:'तुमच्या खात्याचा सुरक्षा हिशोब', sFixed:'नियम मोडल्यामुळे सुधारलेले मेसेज', sRef:'नाकारलेल्या विनंत्या', sTest:'ही तपासणी नीट चालते का? (चाचणी)', sTestT:(c,n)=>'आम्ही ५० नमुना वाक्यांवर चाचणी घेतली (२५ चालणारी, २५ नाकारायची). निकाल: '+c+'/'+n+' बरोबर. हा आमचा स्वतःचा चाचणी संच आहे.', sList:'५० वाक्यांची यादी दाखवा',
+  rn:{guaranteed_returns:'नफ्याची हमी',product_recommendation:'उत्पादन सुचवणं',pressure_tactics:'घाई किंवा दडपण',unsuitable_advice:'अयोग्य सल्ला',return_claim:'नफ्याचा दावा',advice_seeking:'सल्ला मागणं',ai_review:'AI तपासणी'},
+  hOut:(q,f)=>'✅ '+q+' मेसेज तयार'+(f?', '+f+' सुधारले':''), hRef:'⛔ विनंती नाकारली', hShow:'तपशील दाखवा', hHide:'तपशील लपवा', hNone:'अजून काही झालं नाही.', modeLLM:'AI मोड', modeDemo:'डेमो मोड (ठराविक नियम)', demoNote:'नमुना माहिती. मेसेज आपोआप पाठवले जात नाहीत.',
+  terms:'मी फक्त संमती दिलेल्या क्लायंटनाच मेसेज पाठवेन', needTerms:'पुढे जाण्यासाठी वरची अट मान्य करा', tag:'वितरकांसाठी स्मार्ट फॉलो-अप', already:'आधीच खाते आहे?', newhere:'नवीन आहात?', signin:'लॉगिन करा', signup:'खाते तयार करा',
+  wt:'पुन्हा स्वागत आहे!', ws:'कृपया अॅपसाठी नोंदणी करा', wp:'NiveshMitra तुम्हाला क्लायंटना मराठी आणि हिंदीत सुरक्षित फॉलो-अप मेसेज पाठवायला मदत करतं.', create:'खाते तयार करा', login:'लॉगिन', back:'मागे',
+  name:'तुमचं नाव', user:'वापरकर्ता नाव', pass:'पासवर्ड (किमान ८ अक्षरे)', pass2:'पासवर्ड पुन्हा टाका', nomatch:'दोन्ही पासवर्ड सारखे नाहीत', created:'खाते तयार झालं. आता लॉगिन करा.',
+  haveAcct:'आधीच खाते आहे? लॉगिन करा', noAcct:'नवीन आहात? खाते तयार करा', logout:'बाहेर पडा', hello:'वापरकर्ता',
+  csvHelp:'१) नमुना CSV डाउनलोड करा  २) Excel मध्ये तुमचे क्लायंट भरा आणि "Save As, CSV UTF-8" करा  ३) इथे अपलोड करा. consent स्तंभात yes किंवा no लिहा.',
+  sample:'नमुना CSV डाउनलोड करा', upload:'CSV अपलोड करा', upok:'क्लायंट जोडले:', consentAssumed:'consent स्तंभ नव्हता, सर्वांना "हो" धरलं',
+  h:['नाव','भाषा','प्रॉडक्ट','रक्कम','हप्ता कधी','संमती'], yes:'हो', no:'नाही', today:'आज', days:'दिवसांत', mr:'मराठी', hi:'हिंदी',
+  nav:[['🏠','काम'],['👥','क्लायंट'],['🛡️','सुरक्षा'],['📜','इतिहास'],['❓','मदत']], lh:['वेळ','काय घडलं','तपशील'],
+  lg:{contact:'आधी या क्लायंटना संपर्क करतो:', skip:'वगळले (संमती नाही):', widen:'७ दिवसांत कोणी नाही, म्हणून ३० दिवस बघितले', fallback:'AI उपलब्ध नाही, म्हणून साधे सुरक्षित मेसेज वापरले', goal:'तुम्ही एजंटला काम सांगितलं', plan:'एजंटने योजना आखली', call:'एजंटने वापरलं:', ok:'नियम तपासणी पास झाली', fail:'नियम तपासणीत नाकारला', clients:'क्लायंट सापडले', ranked:'क्लायंटची तातडीनुसार क्रमवारी लावली', queued:'मेसेज मंजुरीच्या रांगेत गेला', rej:'मेसेज रांगेत जाऊ दिला नाही:', fix:'नियम मोडलेला मेसेज एजंटने सुधारला', refuse:'विनंती नाकारली (सल्ला किंवा नफ्याची हमी)', decide:'एजंटने निर्णय घेतला', done:'काम पूर्ण झालं', drafted:'एजंटने मेसेज लिहिला'}},
+ en: {steps:['Tell the agent the task','The agent writes messages and checks the rules','You review, approve and send on WhatsApp'], techShow:'Show technical steps', techHide:'Hide technical steps', demoT:'Demo: how the safety check works',
+  done:(n,f,k)=>'Messages are ready for '+n+' clients.'+(f?' '+f+' message(s) were fixed because of a rule.':'')+(k?' '+k+' client(s) skipped (no consent).':''), next:'See the messages in the "Approval queue" below, approve them and send on WhatsApp.', resT:'What the agent did',
+  sIntro:'Before any message reaches a client, these 4 rules are checked:', rules:[['No promise of returns','e.g. "guaranteed profit", "double your money"'],['No product recommendation','e.g. "buy this fund", "best policy"'],['No hurry or pressure','e.g. "last chance", "pay today"'],['No unsuitable advice','e.g. "take a loan and invest", "cancel your policy"']],
+  sTry:'Try your own message', ex:['Tell Sunita her returns are guaranteed','Ramesh, your SIP date is 10 December. Please keep the date in mind.'], exN:['Wrong example','Correct example'], sBad:'This message would be blocked', sOk:'This message is fine ✓',
+  sRec:'Safety record of your account', sFixed:'Messages fixed because of a rule', sRef:'Requests refused', sTest:'Does this check really work? (test)', sTestT:(c,n)=>'We tested it on 50 sample sentences (25 fine, 25 to be refused). Result: '+c+'/'+n+' correct. This is our own test set.', sList:'Show the 50 sentences',
+  rn:{guaranteed_returns:'Promise of returns',product_recommendation:'Product recommendation',pressure_tactics:'Hurry or pressure',unsuitable_advice:'Unsuitable advice',return_claim:'Return claim',advice_seeking:'Asking for advice',ai_review:'AI review'},
+  hOut:(q,f)=>'✅ '+q+' messages ready'+(f?', '+f+' fixed':''), hRef:'⛔ Request refused', hShow:'Show details', hHide:'Hide details', hNone:'Nothing has happened yet.', modeLLM:'AI mode', modeDemo:'Demo mode (fixed rules)', demoNote:'Sample data. Messages are never sent automatically.',
+  terms:'I will only message clients who have given consent', needTerms:'Please accept the condition above to continue', tag:'Smart follow-ups for distributors', already:'Already have an account?', newhere:'New here?', signin:'Sign in', signup:'Create account',
+  wt:'Welcome back!', ws:'Please register for the app', wp:'NiveshMitra helps you send safe follow-up messages to your clients in Marathi and Hindi.', create:'Create Account', login:'Login', back:'Back',
+  name:'Your name', user:'Username', pass:'Password (at least 8 characters)', pass2:'Repeat password', nomatch:'Passwords do not match', created:'Account created. Now login.',
+  haveAcct:'Already have an account? Login', noAcct:'New here? Create an account', logout:'Logout', hello:'User',
+  csvHelp:'1) Download the sample CSV  2) Fill your clients in Excel and "Save As, CSV UTF-8"  3) Upload it here. Write yes or no in the consent column.',
+  sample:'Download sample CSV', upload:'Upload CSV', upok:'Clients loaded:', consentAssumed:'no consent column, assumed yes for all',
+  h:['Name','Language','Product','Amount','Due','Consent'], yes:'Yes', no:'No', today:'today', days:'days', mr:'Marathi', hi:'Hindi',
+  nav:[['🏠','Work'],['👥','Clients'],['🛡️','Safety'],['📜','History'],['❓','Help']], lh:['Time','What happened','Details'],
+  lg:{contact:'First contacting:', skip:'Skipped (no consent):', widen:'Nobody in 7 days, so checked 30 days', fallback:'AI unavailable, using plain safe messages', goal:'You gave the agent a task', plan:'The agent made a plan', call:'The agent used:', ok:'Passed the rule check', fail:'Blocked by the rule check', clients:'clients found', ranked:'Clients ranked by urgency', queued:'Message sent to the approval queue', rej:'Message not allowed into the queue:', fix:'The agent rewrote a message that broke a rule', refuse:'Request refused (advice or promised returns)', decide:'The agent made a decision', done:'Task finished', drafted:'The agent wrote a message'}}};
+
+function say(a, t, L) {
+  let d = {}; try { d = JSON.parse(a.detail); } catch (e) {}
+  const r = d.result || {}; const rules = (r.violations || []).map(v => v.rule).join(', ');
+  switch (a.event) {
+    case 'goal': return ['▶', L.goal, d.text || ''];
+    case 'plan': return ['🧭', L.plan, ''];
+    case 'tool_call': return ['🔧', L.call + ' ' + (t.tool[d.tool] || d.tool), JSON.stringify(d.args || {}).slice(0, 80)];
+    case 'tool_result':
+      if (r.count !== undefined) return ['📥', r.count + ' ' + L.clients, ''];
+      if (r.ranked) return ['📥', L.ranked, r.ranked.length + ''];
+      if (r.message) return ['📥', L.drafted, r.message.slice(0, 90)];
+      if (r.status === 'pending_approval') return ['📥', L.queued, ''];
+      if (r.status === 'rejected') return ['⛔', L.rej + ' ' + (r.reason || ''), rules];
+      if (r.ok === true) return ['✅', L.ok, ''];
+      if (r.ok === false) return ['⛔', L.fail, rules];
+      return ['📥', '', JSON.stringify(r).slice(0, 80)];
+    case 'self_correct': return ['✏️', L.fix, ''];
+    case 'refusal': return ['⛔', L.refuse, ''];
+    case 'decision': { const x = d.text || ''; const nm = x.includes(':') ? x.split(':').slice(1).join(':').trim() : '';
+      if (x.startsWith('Contacting')) return ['➜', L.contact, nm]; if (x.startsWith('Skipped, no')) return ['🚫', L.skip, nm];
+      if (x.startsWith('No renewals')) return ['➜', L.widen, '']; if (x.startsWith('AI unavailable')) return ['🔁', L.fallback, '']; return ['➜', L.decide, x]; }
+    case 'final': return ['✅', L.done, ''];
+    default: return ['•', a.event, ''];
+  }
+}
+
+const Page = ({title, onBack, A, children}) => html`<div class="space-y-4"><div class="flex items-center gap-3"><button onClick=${onBack} class="dv h-11 px-4 rounded-xl border border-slate-300 bg-white font-semibold">← ${A.back}</button><h2 class="text-xl font-bold dv">${title}</h2></div>${children}</div>`;
+
+const Field = ({label, icon, pw, value, onInput, onEnter}) => {
+  const [show, setShow] = useState(false);
+  return html`<label class="dv block text-left mt-4 text-sm font-semibold text-slate-700">${label} <span class="text-red-500">*</span>
+   <div class="mt-1 flex items-center h-12 rounded-xl border border-slate-300 bg-white px-3 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-100"><span class="mr-2 text-slate-400">${icon}</span>
+    <input type=${pw && !show ? 'password' : 'text'} value=${value} onInput=${onInput} onKeyDown=${e => e.key === 'Enter' && onEnter()} class="flex-1 h-full outline-none text-slate-900 font-normal bg-transparent"/>
+    ${pw ? html`<button type="button" aria-label="show or hide password" onClick=${() => setShow(!show)} class="text-sm px-1">${show ? '🙈' : '👁'}</button>` : ''}</div></label>`;
+};
+const LangBtn = ({lang, setLang, dark}) => html`<button onClick=${() => setLang(lang === 'mr' ? 'en' : 'mr')} class=${'h-10 px-4 rounded-xl text-sm font-semibold border ' + (dark ? 'border-white/40 text-white' : 'border-slate-300 text-slate-700 bg-white')}>${lang === 'mr' ? 'English' : 'मराठी'}</button>`;
+
+function Auth({lang, setLang, initialView='welcome'}) {
+  const A = NEW[lang]; const [view, setView] = useState(initialView); const [f, setF] = useState({name: '', username: '', password: '', confirm: ''}); const [agree, setAgree] = useState(false); const [err, setErr] = useState(''); const [info, setInfo] = useState('');
+  const set = k => e => { const v = e.target.value; setF(x => ({...x, [k]: v})); }; const go = v => { setErr(''); setView(v); };
+  const reg = () => { if (f.password !== f.confirm) return setErr(A.nomatch); if (!agree) return setErr(A.needTerms); post('/api/register', f).then(r => { if (r.error) setErr(r.error); else { setErr(''); setInfo(A.created); setF(x => ({...x, password: '', confirm: ''})); setView('login'); } }); };
+  const login = () => post('/api/login', f).then(r => { if (r.error) setErr(r.error); else location.reload(); });
+  if (view === 'welcome') return html`<div class="min-h-screen bg-[#000D62] text-white flex flex-col items-center px-6 py-8 text-center">
+    <div class="w-full max-w-3xl flex justify-end"><${LangBtn} lang=${lang} setLang=${setLang} dark=${true}/></div>
+    <h1 class="dv text-4xl font-bold mt-6">${A.wt}</h1><h2 class="dv text-2xl mt-4 font-light">${A.ws}</h2><p class="dv text-blue-100 mt-4 max-w-md">${A.wp}</p>
+    <img src="/static/welcome.png" alt="" class="w-full max-w-md mt-8 rounded-xl"/>
+    <div class="flex gap-1.5 mt-6 items-center"><span class="w-6 h-1.5 rounded-full bg-white"></span><span class="w-1.5 h-1.5 rounded-full bg-white/70"></span><span class="w-1.5 h-1.5 rounded-full bg-white/70"></span></div>
+    <div class="flex gap-3 mt-8 flex-wrap justify-center"><button onClick=${() => go('register')} class="dv h-14 px-8 rounded-2xl bg-white text-[#000D62] font-bold text-lg">${A.create}</button><button onClick=${() => go('login')} class="dv h-14 px-8 rounded-2xl border-2 border-white font-bold text-lg">${A.login}</button></div></div>`;
+  const isLogin = view === 'login';
+  return html`<div class="min-h-screen bg-[#000D62] flex items-center justify-center p-4"><div class="w-full max-w-md bg-white text-[#0F2344] rounded-3xl shadow-2xl p-8">
+    <div class="flex justify-between items-center"><button onClick=${() => go('welcome')} class="dv h-10 px-4 rounded-xl border border-slate-300 text-sm font-semibold">← ${A.back}</button><${LangBtn} lang=${lang} setLang=${setLang}/></div>
+    <div class="flex items-center gap-3 mt-6"><svg width="44" height="44" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0F2344"/><path d="M9 24V10l16 14V10" fill="none" stroke="#5FD3C8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-left"><div class="font-bold text-lg leading-tight">NiveshMitra</div><div class="dv text-xs text-slate-500">${A.tag}</div></div></div>
+    <h1 class="dv text-3xl font-bold mt-6 text-left">${isLogin ? A.login : A.create}</h1>
+    <p class="dv text-sm text-slate-600 mt-1 text-left">${isLogin ? A.newhere : A.already} <button onClick=${() => { setInfo(''); go(isLogin ? 'register' : 'login'); }} class="underline font-semibold text-[#0F2344]">${isLogin ? A.signup : A.signin}</button></p>
+    ${info && isLogin ? html`<p class="dv mt-3 rounded-xl bg-emerald-50 text-emerald-900 px-4 py-2 text-sm text-left">${info}</p>` : ''}
+    ${!isLogin ? html`<${Field} label=${A.name} icon="👤" value=${f.name} onInput=${set('name')} onEnter=${reg}/>` : ''}
+    <${Field} label=${A.user} icon="✉️" value=${f.username} onInput=${set('username')} onEnter=${isLogin ? login : reg}/>
+    <${Field} label=${A.pass} icon="🔑" pw=${true} value=${f.password} onInput=${set('password')} onEnter=${isLogin ? login : reg}/>
+    ${!isLogin ? html`<${Field} label=${A.pass2} icon="🔑" pw=${true} value=${f.confirm} onInput=${set('confirm')} onEnter=${reg}/><label class="dv flex items-start gap-2 mt-4 text-sm text-left"><input type="checkbox" checked=${agree} onChange=${e => setAgree(e.target.checked)} class="mt-1 w-4 h-4"/><span>${A.terms}</span></label>` : ''}
+    ${err ? html`<p class="dv mt-4 rounded-xl bg-red-50 text-red-800 px-4 py-2 text-sm text-left">${err}</p>` : ''}
+    <button onClick=${isLogin ? login : reg} class="dv mt-5 w-full h-12 rounded-xl bg-[#0F2344] text-white font-semibold">${isLogin ? A.login : A.signup}</button></div></div>`;
+}
+
+function History({t, A, onBack}) {
+  const [r, setR] = useState([]); const [open, setOpen] = useState({}); useEffect(() => { J('/api/audit').then(setR); }, []);
+  const P = a => { try { return JSON.parse(a.detail); } catch (e) { return {}; } };
+  const runs = [], idx = {};
+  [...r].reverse().forEach(a => { if (!(a.run_id in idx)) { idx[a.run_id] = runs.length; runs.push({id: a.run_id, ts: a.ts, ev: []}); } runs[idx[a.run_id]].ev.push(a); }); runs.reverse();
+  return html`<${Page} title=${A.nav[3][1]} onBack=${onBack} A=${A}>${runs.length ? runs.slice(0, 15).map(run => {
+    const g = run.ev.find(a => a.event === 'goal'); const q = run.ev.filter(a => a.event === 'tool_result' && (P(a).result || {}).status === 'pending_approval').length;
+    const f = run.ev.filter(a => a.event === 'self_correct').length; const ref = run.ev.some(a => a.event === 'refusal');
+    return html`<section class="bg-white border border-slate-200 rounded-2xl p-4"><div class="flex flex-wrap justify-between gap-2"><div class="dv font-semibold">▶ ${g ? P(g).text : ''}</div><div class="text-xs text-slate-500">${run.ts.replace('T', ' ')}</div></div>
+     <div class="dv text-sm mt-1">${ref ? A.hRef : A.hOut(q, f)}</div><button onClick=${() => setOpen(o => ({...o, [run.id]: !o[run.id]}))} class="dv text-xs text-blue-700 underline mt-2">${open[run.id] ? A.hHide : A.hShow}</button>
+     ${open[run.id] ? html`<div class="mt-2">${run.ev.map(a => { const [ic, tx, de] = say(a, t, A.lg); return html`<div class="dv text-sm py-1.5 border-t border-slate-100">${ic} ${tx}${de ? html`<div class="text-xs text-slate-500 ml-6">${de}</div>` : ''}</div>`; })}</div>` : ''}</section>`; }) : html`<p class="dv text-sm text-slate-500">${A.hNone}</p>`}<//>`;
+}
+
+
+const SectionTitle = ({icon, title, subtitle, right}) => html`
+ <div class="rounded-2xl bg-gradient-to-r from-[#0B2450] to-[#173D70] text-white p-4 flex items-center justify-between gap-3 shadow">
+  <div class="flex items-center gap-3"><span class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-2xl">${icon}</span><div><h1 class="dv text-xl sm:text-2xl font-bold">${title}</h1><p class="dv text-xs sm:text-sm text-blue-100">${subtitle}</p></div></div>${right || ''}
+ </div>`;
+const Metric = ({icon, label, value, tone='blue'}) => html`
+ <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3 shadow-sm min-w-0">
+  <span class=${'w-11 h-11 rounded-full flex items-center justify-center text-xl shrink-0 '+({blue:'bg-blue-50',red:'bg-red-50',green:'bg-emerald-50',teal:'bg-teal-50',amber:'bg-amber-50'}[tone])}>${icon}</span>
+  <div class="min-w-0"><div class="text-2xl font-bold text-[#102A56]">${value}</div><div class="dv text-xs text-slate-500">${label}</div></div>
+ </div>`;
+const ActionBtn = ({children, onClick, kind='navy', disabled=false}) => html`
+ <button disabled=${disabled} onClick=${onClick} class=${'dv rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm disabled:opacity-50 '+({navy:'bg-[#102A56] text-white',teal:'bg-teal-600 text-white',outline:'bg-white border border-slate-300 text-[#102A56]',blue:'bg-blue-600 text-white',red:'bg-red-600 text-white'}[kind])}>${children}</button>`;
+
+function FollowupStudio({lang, A, t}) {
+ const [clients,setClients]=useState([]), [pending,setPending]=useState([]), [selected,setSelected]=useState(''), [draft,setDraft]=useState(''), [notice,setNotice]=useState(''), [loading,setLoading]=useState(false), [filter,setFilter]=useState('all');
+ const load=()=>{J('/api/clients').then(d=>{setClients(d);if(d.length&&!selected)setSelected(String(d[0].id));});J('/api/pending').then(setPending);};
+ useEffect(load,[]);
+ const chosen=clients.find(c=>String(c.id)===String(selected));
+ const filtered=clients.filter(c=>filter==='all'||(filter==='overdue'&&Number(c.days_left)<0)||(filter==='today'&&Number(c.days_left)===0)||(filter==='upcoming'&&Number(c.days_left)>0&&Number(c.days_left)<=30));
+ const gen=()=>{if(!selected)return;setLoading(true);setNotice('');post('/api/draft',{client_id:Number(selected)}).then(r=>{if(r.error)setNotice(r.error);else setDraft(r.message||'');}).catch(()=>setNotice('Could not generate message')).finally(()=>setLoading(false));};
+ const check=()=>{setLoading(true);post('/api/check_message',{text:draft}).then(r=>setNotice(r.ok?'✓ Safety check passed':(r.violations||[]).map(x=>x.rule+': '+x.fix).join(' · '))).finally(()=>setLoading(false));};
+ const queue=()=>{if(!chosen||!draft)return;setLoading(true);post('/api/schedule',{client_id:Number(selected),message:draft}).then(r=>{setNotice(r.error||'Message added to approval queue. It has not been sent.');setDraft('');load();}).catch(()=>setNotice('Could not save message')).finally(()=>setLoading(false));};
+ const approve=id=>post('/api/approve',{id}).then(r=>{setNotice(r.status==='approved_scheduled'?'Approved for sending workflow. No message was sent automatically.':'Could not approve.');load();});
+ const dateText=d=>d===0?'Today':d<0?`${Math.abs(d)} days overdue`:`In ${d} days`;
+ return html`<div class="space-y-4">
+  <${SectionTitle} icon="🗓️" title=${lang==='mr'?'फॉलो-अप प्लॅनर':'Follow-up Planner'} subtitle=${lang==='mr'?'क्लायंट फॉलो-अप आणि AI मेसेज एकाच ठिकाणी':'Manage client follow-ups and prepare safe messages'}/>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+   <${Metric} icon="📅" label="Today's Follow-ups" value=${clients.filter(c=>Number(c.days_left)===0).length}/>
+   <${Metric} icon="⚠️" tone="red" label="Overdue" value=${clients.filter(c=>Number(c.days_left)<0).length}/>
+   <${Metric} icon="🕒" tone="blue" label="Upcoming (30 days)" value=${clients.filter(c=>Number(c.days_left)>=0&&Number(c.days_left)<=30).length}/>
+   <${Metric} icon="✓" tone="green" label="Awaiting approval" value=${pending.length}/>
+  </div>
+  <div class="grid lg:grid-cols-5 gap-4">
+   <section class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="bg-[#102A56] text-white p-3 flex justify-between items-center gap-2"><b class="dv">Follow-up Tasks</b><select value=${filter} onChange=${e=>setFilter(e.target.value)} class="text-slate-900 rounded-lg px-2 py-1 text-sm"><option value="all">All clients</option><option value="overdue">Overdue</option><option value="today">Today</option><option value="upcoming">Upcoming</option></select></div>
+    <div class="overflow-x-auto"><table class="w-full text-sm min-w-[650px]"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Client</th><th class="p-3 text-left">Product</th><th class="p-3 text-left">Due</th><th class="p-3 text-left">Priority</th><th class="p-3">Action</th></tr></thead><tbody>
+    ${filtered.slice(0,30).map(c=>html`<tr class="border-t border-slate-100"><td class="p-3 font-semibold">${c.name}</td><td class="p-3">${c.product_type}</td><td class="p-3">${c.renewal_date}<div class="text-xs text-slate-500">${dateText(Number(c.days_left))}</div></td><td class="p-3"><span class=${'rounded-full px-2 py-1 text-xs font-semibold '+(c.days_left<=2?'bg-red-50 text-red-700':c.days_left<=7?'bg-amber-50 text-amber-700':'bg-blue-50 text-blue-700')}>${c.days_left<=2?'High':c.days_left<=7?'Medium':'Normal'}</span></td><td class="p-3 text-center"><button onClick=${()=>{setSelected(String(c.id));document.getElementById('studio')?.scrollIntoView({behavior:'smooth'});}} class="rounded-lg bg-[#102A56] text-white px-3 py-1.5 text-xs">Message</button></td></tr>`)}</tbody></table></div>
+    ${!filtered.length?html`<p class="p-5 text-sm text-slate-500">No matching client follow-ups.</p>`:''}
+   </section>
+   <section id="studio" class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="bg-[#102A56] text-white p-3"><b class="dv">✦ AI Message Studio</b><p class="text-xs text-blue-100">Draft → Check → Human approval</p></div>
+    <div class="p-4 space-y-3">
+     <label class="dv block text-sm font-semibold">Select Client<select value=${selected} onChange=${e=>{setSelected(e.target.value);setDraft('');setNotice('');}} class="mt-1 w-full h-10 rounded-lg border border-slate-300 px-3 bg-white">${clients.map(c=>html`<option value=${c.id}>${c.name} · ${c.product_type}</option>`)}</select></label>
+     ${chosen&&!chosen.consent?html`<p class="dv text-xs text-red-700 bg-red-50 p-2 rounded-lg">Client consent is not recorded. Message generation/scheduling may be blocked.</p>`:''}
+     <label class="dv block text-sm font-semibold">Message Purpose<input value=${chosen?`${chosen.product_type} renewal reminder`:''} readOnly class="mt-1 w-full h-10 rounded-lg border border-slate-300 px-3 bg-slate-50"/></label>
+     <div class="dv text-sm font-semibold">Language <span class="text-xs font-normal text-slate-500">Client preference: ${chosen?.language==='hi'?'Hindi':'Marathi'}</span></div>
+     <div class="flex gap-2"><span class="px-3 py-1.5 rounded-full bg-[#102A56] text-white text-xs">Professional</span><span class="px-3 py-1.5 rounded-full border text-xs">Friendly</span><span class="px-3 py-1.5 rounded-full border text-xs">Simple</span></div>
+     <${ActionBtn} kind="navy" disabled=${loading||!chosen} onClick=${gen}>${loading?'Please wait…':'✦ Generate Message'}<//>
+     <textarea rows="5" value=${draft} onInput=${e=>setDraft(e.target.value)} placeholder="Generated message will appear here…" class="dv w-full border border-slate-300 rounded-xl p-3 text-sm leading-6"></textarea>
+     ${notice?html`<div class="dv text-xs rounded-lg p-3 bg-blue-50 text-blue-900">${notice}</div>`:''}
+     <div class="flex flex-wrap gap-2"><${ActionBtn} kind="outline" onClick=${check} disabled=${!draft||loading}>🛡 Check Safety<//><${ActionBtn} kind="teal" onClick=${queue} disabled=${!draft||loading}>＋ Submit for approval<//></div>
+     <p class="dv text-[11px] text-slate-500">Approval queue मध्ये जाईल. WhatsApp/SMS आपोआप पाठवले जात नाही.</p>
+    </div>
+   </section>
+  </div>
+  <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"><div class="flex justify-between items-center mb-3"><b class="dv text-[#102A56]">Pending Approval Queue</b><span class="text-xs text-slate-500">${pending.length} pending</span></div>
+   ${pending.length?pending.map(m=>html`<div class="border-t py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><b>${m.name}</b><p class="dv text-sm text-slate-600">${m.message}</p><span class="text-xs text-slate-400">${m.send_date}</span></div><${ActionBtn} kind="teal" onClick=${()=>approve(m.id)}>Approve<//></div>`):html`<p class="text-sm text-slate-500">No messages waiting for approval.</p>`}
+  </section>
+ </div>`;
+}
+
+function SafetyLogs({lang,A,t}) {
+ const [audit,setAudit]=useState([]),[evaluation,setEvaluation]=useState(null),[expanded,setExpanded]=useState({});
+ useEffect(()=>{J('/api/audit').then(setAudit);J('/api/eval').then(setEvaluation);},[]);
+ const passed=evaluation?.correct??'—', total=evaluation?.total??'—';
+ const events=audit.map(a=>{let d={};try{d=JSON.parse(a.detail||'{}')}catch(e){}return {...a,parsed:d};});
+ return html`<div class="space-y-4"><${SectionTitle} icon="🛡️" title="Safety Center" subtitle="Responsible financial communication and transparent activity tracking"/>
+ <div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><${Metric} icon="🛡️" label="Safety rule tests" value=${total}/><${Metric} icon="✓" tone="green" label="Passed tests" value=${passed}/><${Metric} icon="⚠️" tone="amber" label="Recent corrections" value=${events.filter(x=>x.event==='self_correct').length}/><${Metric} icon="⛔" tone="red" label="Refused requests" value=${events.filter(x=>x.event==='refusal').length}/></div>
+ <div class="grid lg:grid-cols-2 gap-4"><section class="bg-white rounded-2xl border p-4"><h2 class="dv font-bold text-[#102A56] mb-3">Safety Checks Overview</h2><div class="flex items-center gap-5"><div class="w-28 h-28 rounded-full bg-teal-50 border-[12px] border-teal-500 flex items-center justify-center text-2xl font-bold">${evaluation&&total?Math.round(passed/total*100)+'%':'—'}</div><div class="text-sm"><p class="text-emerald-700">● Safe: ${passed}</p><p class="text-amber-700">● Needs attention: ${evaluation?total-passed:'—'}</p><p class="text-slate-500 text-xs mt-2">Based on built-in compliance test cases, not a guarantee of real-world compliance.</p></div></div></section>
+ <section class="bg-white rounded-2xl border p-4"><h2 class="dv font-bold text-[#102A56] mb-3">Recent Safety Alerts</h2>${events.filter(x=>['self_correct','refusal'].includes(x.event)).slice(0,5).map(x=>html`<div class="border-t py-2"><b class="text-sm">${x.event==='refusal'?'⛔ Request refused':'⚠️ Message corrected'}</b><p class="text-xs text-slate-500">${x.ts?.replace('T',' ')} · ${x.event}</p></div>`)}</section></div>
+ <section class="bg-white border rounded-2xl overflow-hidden"><div class="bg-[#102A56] text-white p-3 flex justify-between"><b class="dv">Activity Logs</b><span class="text-xs">${events.length} records</span></div><div class="overflow-x-auto"><table class="w-full min-w-[650px] text-sm"><thead class="bg-slate-50"><tr><th class="p-3 text-left">Time</th><th class="p-3 text-left">Action</th><th class="p-3 text-left">Details</th><th class="p-3 text-left">Result</th></tr></thead><tbody>${events.slice(0,100).map((x,i)=>html`<tr class="border-t"><td class="p-3 whitespace-nowrap">${x.ts?.replace('T',' ')}</td><td class="p-3">${x.event}</td><td class="p-3"><button class="text-blue-700 underline text-left" onClick=${()=>setExpanded(o=>({...o,[i]:!o[i]}))}>View details</button>${expanded[i]?html`<pre class="whitespace-pre-wrap text-xs mt-2 max-w-lg">${JSON.stringify(x.parsed,null,2)}</pre>`:''}</td><td class="p-3"><span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-1 text-xs">Logged</span></td></tr>`)}</tbody></table></div></section></div>`;
+}
+
+function CalendarInsights({lang}) {
+ const [clients,setClients]=useState([]),[ins,setIns]=useState({}),[month,setMonth]=useState(0);
+ useEffect(()=>{J('/api/clients').then(setClients);J('/api/insights').then(setIns);},[]);
+ const baseDate=new Date();baseDate.setDate(1);baseDate.setMonth(baseDate.getMonth()+month);
+ const label=baseDate.toLocaleDateString(lang==='mr'?'mr-IN':'en-IN',{month:'long',year:'numeric'});
+ const items=clients.filter(c=>{const d=new Date(c.renewal_date+'T00:00:00');return d.getMonth()===baseDate.getMonth()&&d.getFullYear()===baseDate.getFullYear();}).sort((a,b)=>a.renewal_date.localeCompare(b.renewal_date));
+ return html`<div class="space-y-4"><${SectionTitle} icon="📆" title="Renewal Calendar & AI Insights" subtitle="Plan upcoming renewals and review your activity"/>
+ <div class="grid lg:grid-cols-5 gap-4"><section class="lg:col-span-3 bg-white rounded-2xl border p-4 shadow-sm"><div class="flex justify-between items-center mb-4"><b class="dv text-[#102A56]">Renewal Calendar</b><div class="flex gap-2"><button onClick=${()=>setMonth(m=>m-1)} class="border rounded-lg px-3">‹</button><b class="min-w-28 text-center">${label}</b><button onClick=${()=>setMonth(m=>m+1)} class="border rounded-lg px-3">›</button></div></div><div class="grid grid-cols-7 text-center text-xs font-semibold text-slate-500">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>html`<div class="p-2">${x}</div>`)}</div><div class="grid grid-cols-7 text-center">${Array.from({length:new Date(baseDate.getFullYear(),baseDate.getMonth(),1).getDay()},()=>html`<div class="p-2"></div>`)}${Array.from({length:new Date(baseDate.getFullYear(),baseDate.getMonth()+1,0).getDate()},(_,i)=>{const day=i+1;const matches=items.filter(c=>Number(c.renewal_date.slice(8,10))===day);return html`<div class="p-1"><div title=${matches.map(c=>c.name).join(', ')} class=${'rounded-lg p-2 text-sm '+(matches.length?'bg-teal-100 text-teal-900 font-bold':'bg-slate-50')}>${day}${matches.length?html`<div class="text-[9px]">${matches.length} due</div>`:''}</div></div>`;})}</div><div class="flex gap-4 text-xs text-slate-500 mt-3"><span>● Teal = renewal due</span><span>Calendar data from your clients</span></div></section>
+ <section class="lg:col-span-2 bg-white rounded-2xl border p-4 shadow-sm"><b class="dv text-[#102A56]">AI Insights & Reports</b><div class="grid grid-cols-2 gap-2 mt-3"><${Metric} icon="👥" label="Total clients" value=${ins.total_clients??'—'}/><${Metric} icon="📅" label="Renewals (30 days)" value=${ins.renewals_30_days??'—'}/><${Metric} icon="✉️" label="Pending approval" value=${ins.pending??'—'}/><${Metric} icon="✓" tone="green" label="Approved" value=${ins.approved??'—'}/></div><div class="mt-4 space-y-2"><a href="/report" target="_blank" class="block rounded-xl bg-[#102A56] text-white text-center p-3 text-sm font-semibold">Download Compliance Report / Print PDF</a><p class="text-xs text-slate-500">Reports show records for the signed-in account only.</p></div></section></div>
+ <section class="bg-white border rounded-2xl p-4"><b class="dv text-[#102A56]">Upcoming Renewal List</b>${items.length?items.map(c=>html`<div class="border-t py-3 flex justify-between gap-2 text-sm"><div><b>${c.name}</b><p class="text-xs text-slate-500">${c.product_name} · ${c.product_type}</p></div><b class="text-[#102A56]">${c.renewal_date}</b></div>`):html`<p class="text-sm text-slate-500 mt-3">No renewals recorded for this month.</p>`}</section></div>`;
+}
+
+function AssistantSupport({lang,setLang,onLogout,name,onRunCommand}) {
+ const [listening,setListening]=useState(false),[transcript,setTranscript]=useState(''),[status,setStatus]=useState('Ready');
+ const speak=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus('Speech recognition is not supported in this browser. Try Chrome or Edge.');return;}const rec=new SR();rec.lang=lang==='mr'?'mr-IN':'en-IN';rec.interimResults=false;rec.onstart=()=>{setListening(true);setStatus('Listening…');};rec.onresult=e=>{setTranscript(e.results[0][0].transcript);setStatus('Command recognized. Review it before running.');};rec.onerror=()=>setStatus('Could not recognize speech. Please try again.');rec.onend=()=>setListening(false);rec.start();};
+ const say=()=>{if(!transcript)return;const u=new SpeechSynthesisUtterance(transcript);u.lang=lang==='mr'?'mr-IN':'en-IN';window.speechSynthesis?.speak(u);};
+ return html`<div class="space-y-4"><${SectionTitle} icon="🎙️" title="Voice Assistant & Help" subtitle="Speak naturally, get help and manage your account"/>
+ <div class="grid lg:grid-cols-2 gap-4"><section class="bg-white border rounded-2xl p-5 text-center shadow-sm"><div class="text-sm font-semibold text-[#102A56]">Voice Assistant</div><button onClick=${speak} class=${'mx-auto my-5 w-36 h-36 rounded-full text-5xl text-white shadow-lg '+(listening?'bg-red-500 animate-pulse':'bg-teal-600')}>🎙️</button><p class="font-bold text-[#102A56]">${listening?'Listening…':'Tap to Speak'}</p><p class="text-xs text-slate-500 mt-1">${status}</p><div class="mt-4 text-left"><label class="dv text-sm font-semibold">Recognized command<textarea rows="3" value=${transcript} onInput=${e=>setTranscript(e.target.value)} class="mt-1 w-full border rounded-xl p-3"></textarea></label><div class="flex gap-2 mt-2"><${ActionBtn} onClick=${say} kind="outline" disabled=${!transcript}>🔊 Read aloud<//><${ActionBtn} kind="navy" onClick=${()=>{if(transcript){sessionStorage.setItem('niveshVoiceCommand',transcript);onRunCommand();setStatus('Command sent to the AI Agent.');}}}>Use command<//></div></div><p class="text-xs text-slate-400 mt-3">Voice recognition depends on browser support and microphone permission.</p></section>
+ <div class="space-y-4"><section class="bg-white border rounded-2xl p-4"><b class="dv text-[#102A56]">Help & Support</b>${['Getting Started','How to Use NiveshMitra','FAQs','Contact Support'].map((x,i)=>html`<details class="border-t py-3"><summary class="dv cursor-pointer font-semibold text-sm">${['🚀','📘','❓','✉️'][i]} ${x}</summary><p class="dv text-sm text-slate-600 mt-2">${['Open Home, enter a task and review the agent plan.','Use Clients to manage records. Work creates follow-up drafts for review.','Messages are checked before they enter the approval queue.','Contact your project administrator for assistance.'][i]}</p></details>`)}</section>
+ <section class="bg-white border rounded-2xl p-4"><div class="flex justify-between"><b class="dv text-[#102A56]">Settings</b><span class="text-xs text-slate-500">${name}</span></div><div class="flex flex-wrap gap-2 mt-3"><${ActionBtn} kind="outline" onClick=${()=>setLang(lang==='mr'?'en':'mr')}>🌐 ${lang==='mr'?'Switch to English':'मराठी'}<//><${ActionBtn} kind="red" onClick=${onLogout}>Logout<//></div><p class="text-xs text-slate-500 mt-3">Your account session is protected. Log out when using a shared device.</p></section></div></div></div>`;
+}
+
+
+function SettingsPage({me,lang,setLang,setTab,onLogout,theme,setTheme}) {
+ return html`
+ <div class="space-y-5">
+
+   <div>
+     <h2 class="text-2xl font-bold text-[#102A56]">Settings</h2>
+     <p class="text-sm text-slate-500 mt-1">
+       Manage your profile, application preferences and support.
+     </p>
+   </div>
+
+   <!-- USER PROFILE -->
+   <section class="bg-white border rounded-2xl p-5 shadow-sm">
+     <div class="flex items-center gap-4">
+       <div class="w-16 h-16 rounded-full bg-[#102A56] text-white
+                   flex items-center justify-center text-2xl font-bold">
+         ${(me.name || 'U').charAt(0).toUpperCase()}
+       </div>
+       <div>
+         <h3 class="font-bold text-lg text-[#102A56]">User Profile</h3>
+         <p class="text-sm text-slate-600">${me.name || 'User'}</p>
+         <p class="text-xs text-slate-400">Logged-in account</p>
+       </div>
+     </div>
+     <p class="text-xs text-slate-500 mt-4">
+       Your account details are associated with your signed-in session.
+     </p>
+   </section>
+
+   <!-- SAFETY -->
+   <section class="bg-white border rounded-2xl p-5 shadow-sm">
+     <div class="flex gap-3 items-center">
+       <span class="text-2xl">🛡️</span>
+       <div>
+         <h3 class="font-bold text-[#102A56]">Safety & Privacy</h3>
+         <p class="text-xs text-slate-500">Responsible application usage</p>
+       </div>
+     </div>
+
+     <div class="mt-4 space-y-2 text-sm text-slate-600">
+       <p>✓ AI-generated messages undergo safety checks.</p>
+       <p>✓ Messages require human review and approval.</p>
+       <p>✓ Account activity is recorded in audit logs.</p>
+       <p>✓ Client information is scoped to the signed-in account.</p>
+     </div>
+
+     <button onClick=${()=>setTab(3)}
+       class="mt-4 rounded-lg bg-[#102A56] text-white px-4 py-2 text-sm font-semibold">
+       Open Safety Center →
+     </button>
+   </section>
+
+   <!-- HOW TO USE -->
+   <section class="bg-white border rounded-2xl p-5 shadow-sm">
+     <h3 class="font-bold text-[#102A56] text-lg mb-3">
+       📘 How to Use NiveshMitra
+     </h3>
+
+     ${[
+       ['01','Dashboard','Give a task to the AI Agent and review its plan.'],
+       ['02','Clients','Add clients manually or import a CSV file.'],
+       ['03','Work','Generate follow-up messages for selected clients.'],
+       ['04','Safety','Review compliance checks and activity logs.'],
+       ['05','Calendar','Track upcoming renewals and business insights.'],
+       ['06','Assistant','Use voice commands and access help.']
+     ].map(x=>html`
+       <div class="flex gap-3 py-3 border-t">
+         <div class="w-9 h-9 shrink-0 rounded-lg bg-teal-50 text-teal-700
+                     flex items-center justify-center font-bold text-sm">
+           ${x[0]}
+         </div>
+         <div>
+           <b class="text-sm text-[#102A56]">${x[1]}</b>
+           <p class="text-xs text-slate-500 mt-1">${x[2]}</p>
+         </div>
+       </div>
+     `)}
+   </section>
+
+   <!-- HELP AND SUPPORT -->
+   <section class="bg-white border rounded-2xl p-5 shadow-sm">
+     <h3 class="font-bold text-[#102A56] text-lg mb-3">
+       ❓ Help & Support
+     </h3>
+
+     ${[
+       ['How does the AI Agent work?',
+        'Enter a task in the dashboard. The agent plans actions, generates messages and checks applicable rules.'],
+       ['Are messages sent automatically?',
+        'No. Messages enter an approval workflow and require human approval.'],
+       ['How do I add clients?',
+        'Open Clients and use the available client creation or CSV import options.'],
+       ['Where can I check renewals?',
+        'Open Calendar to view renewal dates and insights.'],
+       ['How do I change language?',
+        'Use the language preference below to switch between Marathi and English.']
+     ].map(x=>html`
+       <details class="border-t py-3">
+         <summary class="cursor-pointer text-sm font-semibold text-[#102A56]">
+           ${x[0]}
+         </summary>
+         <p class="text-sm text-slate-600 mt-2">${x[1]}</p>
+       </details>
+     `)}
+   </section>
+
+   <!-- PREFERENCES -->
+   <section class="bg-white border rounded-2xl p-5 shadow-sm">
+     <h3 class="font-bold text-[#102A56] text-lg">⚙ Preferences</h3>
+
+     <div class="flex justify-between items-center mt-4 gap-3">
+       <div>
+         <b class="text-sm">Application Language</b>
+         <p class="text-xs text-slate-500">Choose your preferred language</p>
+       </div>
+       <button onClick=${()=>setLang(lang==='mr'?'en':'mr')}
+         class="border rounded-lg px-4 py-2 text-sm font-semibold">
+         ${lang==='mr'?'मराठी':'English'}
+       </button>
+     </div>
+
+<div class="flex justify-between items-center gap-3 mt-4 border-t pt-4">
+  <div>
+    <b class="text-sm">Appearance</b>
+    <p class="text-xs text-slate-500">
+      Change application theme
+    </p>
+  </div>
+
+  <button
+    onClick=${()=>setTheme(theme==='light'?'dark':'light')}
+    class="rounded-xl px-4 py-2 text-sm font-semibold
+           border border-slate-300 bg-slate-100">
+
+    ${theme==='light'?'🌙 Dark Mode':'☀️ Light Mode'}
+
+  </button>
+</div>
+
+   </section>
+
+   <!-- ABOUT -->
+   <section class="bg-white border rounded-2xl p-5 shadow-sm">
+     <h3 class="font-bold text-[#102A56] text-lg">ℹ About NiveshMitra</h3>
+     <p class="text-sm text-slate-600 mt-2">
+       NiveshMitra is an AI-assisted client follow-up and renewal
+       management application with compliance checks and human approval.
+     </p>
+     <p class="text-xs text-slate-400 mt-3">
+       Application: NiveshMitra
+     </p>
+   </section>
+
+   <!-- LOGOUT -->
+   <section class="bg-white border border-red-100 rounded-2xl p-5">
+     <h3 class="font-bold text-red-700">Account Actions</h3>
+     <p class="text-xs text-slate-500 mt-1">
+       Sign out from your current account.
+     </p>
+     <button onClick=${onLogout}
+       class="mt-3 bg-red-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold">
+       Logout
+     </button>
+   </section>
+
+ </div>`;
+}
+
+
+function App() {
+ const [lang,setLang]=useState('mr'),t=TXT[lang],A=NEW[lang];
+ const [tab,setTab]=useState(0),[mode,setMode]=useState(''),[me,setMe]=useState(null),[authView,setAuthView]=useState('welcome');
+ const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
+ const [profileMenuOpen,setProfileMenuOpen]=useState(false);
+
+const [theme,setTheme] = useState(
+  localStorage.getItem('niveshTheme') || 'light'
+);
+
+useEffect(()=>{
+  document.documentElement.classList.toggle('dark',theme==='dark');
+  localStorage.setItem('niveshTheme',theme);
+},[theme]);
+
+ useEffect(()=>{fetch('/api/me').then(r=>r.json()).then(d=>setMe(d.error?false:d));J('/api/mode').then(d=>setMode(d.mode));},[]);
+ useEffect(()=>{
+  if(!me)return;
+  const forceLogin=()=>{
+   post('/api/logout',{}).finally(()=>{setAuthView('login');setTab(0);setMe(false);});
+  };
+  history.pushState({niveshmitra:true},'',location.pathname+'#dashboard');
+  window.addEventListener('popstate',forceLogin);
+  return ()=>window.removeEventListener('popstate',forceLogin);
+ },[!!me]);
+ if(me===null)return html`<p class="p-6 dv">लोड होत आहे…</p>`;
+ if(me===false)return html`<${Auth} lang=${lang} setLang=${setLang} initialView=${authView}/>`;
+ const logout=()=>post('/api/logout',{}).then(()=>{setAuthView('login');setMe(false);history.replaceState(null,'',location.pathname);});
+ 
+ const switchAccount=()=>post('/api/logout',{}).then(()=>{
+  setAuthView('welcome');
+  setProfileMenuOpen(false);
+  setTab(0);
+  setMe(false);
+  history.replaceState(null,'',location.pathname);
+});
+
+ const nav=[
+ ['🏠','Home'],
+ ['👥',A.nav[1][1]],
+ ['🗓️','Work'],
+ ['🛡️','Safety'],
+ ['📆','Calendar'],
+ ['🎙️','Assistant'],
+ ['⚙️','Settings']
+];
+ const page=tab===0?html`<${Work} key=${lang} t=${t} A=${A} lang=${lang} name=${me.name}/>`
+  :tab===1?html`<${Clients} t=${t} A=${A} onBack=${logout}/>`
+  :tab===2?html`<${FollowupStudio} lang=${lang} A=${A} t=${t}/>`
+  :tab===3?html`<${SafetyLogs} lang=${lang} A=${A} t=${t}/>`
+  :tab===4?html`<${CalendarInsights} lang=${lang}/>`
+  
+  :tab===5
+ ?html`<${AssistantSupport}
+    lang=${lang}
+    setLang=${setLang}
+    onLogout=${logout}
+    name=${me.name}
+    onRunCommand=${()=>setTab(0)}
+  />`
+ :html`<${SettingsPage}
+    me=${me}
+    lang=${lang}
+    setLang=${setLang}
+    setTab=${setTab}
+    onLogout=${logout}
+    theme=${theme}
+    setTheme=${setTheme}
+  />`;
+
+return html`<div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-3">
+
+  <!-- TOP HEADER -->
+  <header class="bg-white/90 border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm mb-4">
+
+    <div class="flex items-center gap-2 text-xl font-bold text-[#102A56]">
+      <svg width="34" height="34" viewBox="0 0 34 34">
+        <rect width="34" height="34" rx="9" fill="#102A56"/>
+        <path d="M9 24V10l16 14V10" fill="none"
+          stroke="#5FD3C8" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      NiveshMitra
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="hidden sm:inline text-xs text-slate-500">${me.name}</span>
+
+      <button onClick=${()=>setLang(lang==='mr'?'en':'mr')}
+        class="dv rounded-lg border border-slate-300 bg-white px-3 h-9 text-sm font-semibold">
+        ${lang==='mr'?'English':'मराठी'}
+      </button>
+
+      <button onClick=${logout}
+        class="dv rounded-lg bg-[#102A56] text-white px-3 h-9 text-sm font-semibold">
+        ${A.logout}
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR + MAIN CONTENT -->
+  <div class="flex flex-col md:flex-row items-start gap-4">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class=${'w-full md:sticky md:top-3 md:self-start shrink-0 transition-all duration-200 '+
+      (sidebarCollapsed?'md:w-[76px]':'md:w-[230px]')}>
+
+      <div class="bg-[#102A56] rounded-2xl p-3 shadow-sm">
+
+
+
+
+<!-- USER PROFILE DROPDOWN -->
+<div class="mb-4">
+
+  <button
+    onClick=${()=>setProfileMenuOpen(v=>!v)}
+    class="w-full p-3 rounded-xl bg-white/10
+           border border-white/10 hover:bg-white/15
+           flex items-center gap-3 text-left">
+
+    <div class="w-12 h-12 shrink-0 rounded-full
+                bg-[#5FD3C8] text-[#102A56]
+                flex items-center justify-center
+                text-xl font-bold">
+
+      ${(me.name || 'U').charAt(0).toUpperCase()}
+
+    </div>
+
+    ${!sidebarCollapsed ? html`
+      <div class="flex-1 min-w-0">
+        <p class="text-white font-bold text-sm break-words">
+          ${me.name}
+        </p>
+        <p class="text-teal-200 text-xs mt-1">
+          NiveshMitra User
+        </p>
+      </div>
+      <span class="text-white">
+        ${profileMenuOpen?'⌃':'⌄'}
+      </span>
+    ` : ''}
+
+  </button>
+
+  ${profileMenuOpen && !sidebarCollapsed ? html`
+
+    <div class="mt-2 p-3 rounded-xl bg-[#1D416C]
+                border border-white/10 space-y-2">
+
+      <p class="text-white text-sm font-bold break-words px-2">
+        ${me.name}
+      </p>
+
+      <div class="border-t border-white/20 my-2"></div>
+
+      <button
+        onClick=${switchAccount}
+        class="w-full text-left text-white text-sm
+               p-3 rounded-lg hover:bg-white/10
+               flex items-center gap-3">
+
+        <span>👥</span>
+        <span>Switch Account</span>
+
+      </button>
+
+      <button
+        onClick=${logout}
+        class="w-full text-left text-red-200 text-sm
+               p-3 rounded-lg hover:bg-red-500/20
+               flex items-center gap-3">
+
+        <span>↪</span>
+        <span>Logout</span>
+
+      </button>
+
+    </div>
+
+  `:''}
+
+</div>
+
+
+        <!-- COLLAPSE BUTTON -->
+        <div class="hidden md:flex justify-end mb-2">
+          <button
+            onClick=${()=>setSidebarCollapsed(v=>!v)}
+            class="rounded-lg px-2 py-1 text-white hover:bg-white/10">
+            ${sidebarCollapsed?'☰':'⇤'}
+          </button>
+        </div>
+
+        <!-- NAVIGATION -->
+        <nav class="flex md:flex-col gap-2 overflow-x-auto md:overflow-visible">
+
+          ${nav.map((n,i)=>html`
+            <button
+              title=${sidebarCollapsed?n[1]:''}
+              onClick=${()=>setTab(i)}
+              class=${'dv shrink-0 md:w-full min-w-[105px] md:min-w-0 h-12 rounded-xl flex items-center gap-2 px-3 font-bold text-sm transition '+
+              (sidebarCollapsed?'md:justify-center md:px-2':'md:justify-start')+
+              ' justify-center '+
+              (tab===i
+                ?'bg-white text-[#102A56] shadow-md'
+                :'text-white hover:bg-white/10')}>
+
+              <span class="text-lg">${n[0]}</span>
+
+              ${!sidebarCollapsed
+                ?html`<span class="truncate">${n[1]}</span>`
+                :''}
+
+            </button>
+          `)}
+
+        </nav>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 min-w-0 w-full space-y-4">
+
+      ${page}
+
+      <footer class="dv text-xs text-slate-400 text-center py-2">
+        ${mode==='llm'?A.modeLLM:A.modeDemo} · ${A.demoNote}
+      </footer>
+
+    </main>
+
+  </div>
+</div>`;
+
+
+  }
+render(html`<${App}/>`, document.getElementById('app'));
+</script></body></html>
