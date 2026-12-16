@@ -3,65 +3,88 @@
 <title>NiveshMitra</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
-<style>body{font-family:Inter,'Noto Sans Devanagari',sans-serif;background:#F4F6FA;color:#0F2344}.dv{font-family:'Noto Sans Devanagari',Inter,sans-serif} <style>
- body{font-family:Inter,'Noto Sans Devanagari',sans-serif;background:linear-gradient(135deg,#f3f6fc 0%,#eaf0fb 100%);color:#102a56}
- .dv{font-family:'Noto Sans Devanagari',Inter,sans-serif}
- button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #5fd3c8;outline-offset:2px}
- table th{font-weight:700}
- @media(max-width:640px){body{font-size:14px} nav button{min-width:95px}}
 
+<style>
+    * {
+        box-sizing: border-box;
+    }
 
-/* DARK THEME */
-html.dark body {
-  background: #0B1220 !important;
-  color: #E5EDF8 !important;
-}
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', sans-serif;
+        min-height: 100vh;
+    }
 
-html.dark .bg-white,
-html.dark .bg-white\/90 {
-  background-color: #172338 !important;
-  color: #E5EDF8 !important;
-}
+    .auth-screen {
+        width: 100%;
+        min-height: 100vh;
+        position: relative;
+        background-image: url("/static/Front_Page.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
 
-html.dark .bg-slate-50,
-html.dark .bg-slate-100 {
-  background-color: #111C2E !important;
-}
+    .auth-card {
+        position: absolute;
+        top: 50%;
+        right: 2.5%;
+        transform: translateY(-50%);
+        width: 28%;
+        max-width: 440px;
+        padding: 20px;
+        background: transparent;
+        color: #102A56;
+    }
 
-html.dark .border,
-html.dark .border-slate-200,
-html.dark .border-slate-300 {
-  border-color: #34445C !important;
-}
+    /* LANGUAGE DROPDOWN */
+    .language-selector {
+        position: absolute;
+        top: 25px;
+        right: 35px;
+        z-index: 1000;
+    }
 
-html.dark .text-slate-900,
-html.dark .text-slate-800,
-html.dark .text-slate-700,
-html.dark .text-slate-600,
-html.dark .text-slate-500 {
-  color: #C5D2E3 !important;
-}
+    .language-selector select {
+        padding: 10px 18px;
+        border: 1px solid #dbeafe;
+        border-radius: 25px;
+        background: white;
+        color: #12366D;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+    }
 
-html.dark input,
-html.dark textarea,
-html.dark select {
-  background-color: #111C2E !important;
-  color: #E5EDF8 !important;
-  border-color: #44546B !important;
-}
+    @media (max-width: 650px) {
+        .auth-screen {
+            min-height: 100svh;
+            background-size: auto 100%;
+            background-position: 30% center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 12px;
+        }
 
-html.dark input::placeholder,
-html.dark textarea::placeholder {
-  color: #94A3B8 !important;
-}
+        .auth-card {
+            position: relative;
+            top: auto;
+            right: auto;
+            transform: none;
+            width: 100%;
+            max-width: 390px;
+            padding: 22px;
+            background: rgba(255,255,255,0.97);
+            border-radius: 22px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+        }
+    }
+</style>
 
-/* Active sidebar navigation */
-html.dark aside nav button.bg-white {
-  background-color: #5FD3C8 !important;
-  color: #102A56 !important;
-}
-
-</style></head>
+</head>
 <body><div id="app"></div>
 <script type="module">
 import {html, render, useState, useEffect} from 'https://unpkg.com/htm@3.1.1/preact/standalone.module.js';
@@ -650,7 +673,7 @@ ${note.consent ? html`
         </table>
 
       </div>
-
+f
     </section>
 
    <//>`;
@@ -739,32 +762,304 @@ const Field = ({label, icon, pw, value, onInput, onEnter}) => {
     <input type=${pw && !show ? 'password' : 'text'} value=${value} onInput=${onInput} onKeyDown=${e => e.key === 'Enter' && onEnter()} class="flex-1 h-full outline-none text-slate-900 font-normal bg-transparent"/>
     ${pw ? html`<button type="button" aria-label="show or hide password" onClick=${() => setShow(!show)} class="text-sm px-1">${show ? '🙈' : '👁'}</button>` : ''}</div></label>`;
 };
-const LangBtn = ({lang, setLang, dark}) => html`<button onClick=${() => setLang(lang === 'mr' ? 'en' : 'mr')} class=${'h-10 px-4 rounded-xl text-sm font-semibold border ' + (dark ? 'border-white/40 text-white' : 'border-slate-300 text-slate-700 bg-white')}>${lang === 'mr' ? 'English' : 'मराठी'}</button>`;
+const LangBtn = ({lang, setLang}) => html`
+    <div class="flex justify-end mb-3">
+        <select
+            value=${lang}
+            onChange=${e => setLang(e.target.value)}
+            class="px-4 py-2 rounded-xl border border-blue-200
+                   bg-white text-[#12366D] font-semibold
+                   text-sm shadow-sm outline-none cursor-pointer">
 
-function Auth({lang, setLang, initialView='welcome'}) {
-  const A = NEW[lang]; const [view, setView] = useState(initialView); const [f, setF] = useState({name: '', username: '', password: '', confirm: ''}); const [agree, setAgree] = useState(false); const [err, setErr] = useState(''); const [info, setInfo] = useState('');
-  const set = k => e => { const v = e.target.value; setF(x => ({...x, [k]: v})); }; const go = v => { setErr(''); setView(v); };
-  const reg = () => { if (f.password !== f.confirm) return setErr(A.nomatch); if (!agree) return setErr(A.needTerms); post('/api/register', f).then(r => { if (r.error) setErr(r.error); else { setErr(''); setInfo(A.created); setF(x => ({...x, password: '', confirm: ''})); setView('login'); } }); };
-  const login = () => post('/api/login', f).then(r => { if (r.error) setErr(r.error); else location.reload(); });
-  if (view === 'welcome') return html`<div class="min-h-screen bg-[#000D62] text-white flex flex-col items-center px-6 py-8 text-center">
-    <div class="w-full max-w-3xl flex justify-end"><${LangBtn} lang=${lang} setLang=${setLang} dark=${true}/></div>
-    <h1 class="dv text-4xl font-bold mt-6">${A.wt}</h1><h2 class="dv text-2xl mt-4 font-light">${A.ws}</h2><p class="dv text-blue-100 mt-4 max-w-md">${A.wp}</p>
-    <img src="/static/welcome.png" alt="" class="w-full max-w-md mt-8 rounded-xl"/>
-    <div class="flex gap-1.5 mt-6 items-center"><span class="w-6 h-1.5 rounded-full bg-white"></span><span class="w-1.5 h-1.5 rounded-full bg-white/70"></span><span class="w-1.5 h-1.5 rounded-full bg-white/70"></span></div>
-    <div class="flex gap-3 mt-8 flex-wrap justify-center"><button onClick=${() => go('register')} class="dv h-14 px-8 rounded-2xl bg-white text-[#000D62] font-bold text-lg">${A.create}</button><button onClick=${() => go('login')} class="dv h-14 px-8 rounded-2xl border-2 border-white font-bold text-lg">${A.login}</button></div></div>`;
-  const isLogin = view === 'login';
-  return html`<div class="min-h-screen bg-[#000D62] flex items-center justify-center p-4"><div class="w-full max-w-md bg-white text-[#0F2344] rounded-3xl shadow-2xl p-8">
-    <div class="flex justify-between items-center"><button onClick=${() => go('welcome')} class="dv h-10 px-4 rounded-xl border border-slate-300 text-sm font-semibold">← ${A.back}</button><${LangBtn} lang=${lang} setLang=${setLang}/></div>
-    <div class="flex items-center gap-3 mt-6"><svg width="44" height="44" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0F2344"/><path d="M9 24V10l16 14V10" fill="none" stroke="#5FD3C8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-left"><div class="font-bold text-lg leading-tight">NiveshMitra</div><div class="dv text-xs text-slate-500">${A.tag}</div></div></div>
-    <h1 class="dv text-3xl font-bold mt-6 text-left">${isLogin ? A.login : A.create}</h1>
-    <p class="dv text-sm text-slate-600 mt-1 text-left">${isLogin ? A.newhere : A.already} <button onClick=${() => { setInfo(''); go(isLogin ? 'register' : 'login'); }} class="underline font-semibold text-[#0F2344]">${isLogin ? A.signup : A.signin}</button></p>
-    ${info && isLogin ? html`<p class="dv mt-3 rounded-xl bg-emerald-50 text-emerald-900 px-4 py-2 text-sm text-left">${info}</p>` : ''}
-    ${!isLogin ? html`<${Field} label=${A.name} icon="👤" value=${f.name} onInput=${set('name')} onEnter=${reg}/>` : ''}
-    <${Field} label=${A.user} icon="✉️" value=${f.username} onInput=${set('username')} onEnter=${isLogin ? login : reg}/>
-    <${Field} label=${A.pass} icon="🔑" pw=${true} value=${f.password} onInput=${set('password')} onEnter=${isLogin ? login : reg}/>
-    ${!isLogin ? html`<${Field} label=${A.pass2} icon="🔑" pw=${true} value=${f.confirm} onInput=${set('confirm')} onEnter=${reg}/><label class="dv flex items-start gap-2 mt-4 text-sm text-left"><input type="checkbox" checked=${agree} onChange=${e => setAgree(e.target.checked)} class="mt-1 w-4 h-4"/><span>${A.terms}</span></label>` : ''}
-    ${err ? html`<p class="dv mt-4 rounded-xl bg-red-50 text-red-800 px-4 py-2 text-sm text-left">${err}</p>` : ''}
-    <button onClick=${isLogin ? login : reg} class="dv mt-5 w-full h-12 rounded-xl bg-[#0F2344] text-white font-semibold">${isLogin ? A.login : A.signup}</button></div></div>`;
+            <option value="en">🌐 English</option>
+            <option value="mr">🌐 मराठी</option>
+            <option value="hi">🌐 हिन्दी</option>
+            <option value="te">🌐 తెలుగు</option>
+
+        </select>
+    </div>
+`;
+
+const AUTH_I18N = {
+    en: {
+        login: "Login",
+        create: "Create Account",
+        welcome: "Welcome Back!",
+        subtitle: "Sign in to your NiveshMitra account",
+        name: "Full Name",
+        user: "Username",
+        pass: "Password",
+        pass2: "Confirm Password",
+        terms: "I agree to the terms and conditions",
+        signup: "Create Account",
+        back: "Back to Login"
+    },
+
+    mr: {
+        login: "लॉगिन",
+        create: "खाते तयार करा",
+        welcome: "पुन्हा स्वागत आहे!",
+        subtitle: "तुमच्या NiveshMitra खात्यात प्रवेश करा",
+        name: "पूर्ण नाव",
+        user: "वापरकर्ता नाव",
+        pass: "पासवर्ड",
+        pass2: "पासवर्ड पुन्हा टाका",
+        terms: "मी नियम व अटी मान्य करतो",
+        signup: "खाते तयार करा",
+        back: "लॉगिनवर परत जा"
+    },
+
+    hi: {
+        login: "लॉगिन",
+        create: "खाता बनाएं",
+        welcome: "वापसी पर स्वागत है!",
+        subtitle: "अपने NiveshMitra खाते में लॉगिन करें",
+        name: "पूरा नाम",
+        user: "उपयोगकर्ता नाम",
+        pass: "पासवर्ड",
+        pass2: "पासवर्ड की पुष्टि करें",
+        terms: "मैं नियम और शर्तों से सहमत हूं",
+        signup: "खाता बनाएं",
+        back: "लॉगिन पर वापस जाएं"
+    },
+
+    te: {
+        login: "లాగిన్",
+        create: "ఖాతాను సృష్టించండి",
+        welcome: "మీకు స్వాగతం!",
+        subtitle: "మీ NiveshMitra ఖాతాలోకి లాగిన్ అవ్వండి",
+        name: "పూర్తి పేరు",
+        user: "వినియోగదారు పేరు",
+        pass: "పాస్‌వర్డ్",
+        pass2: "పాస్‌వర్డ్‌ను నిర్ధారించండి",
+        terms: "నేను నిబంధనలు మరియు షరతులను అంగీకరిస్తున్నాను",
+        signup: "ఖాతాను సృష్టించండి",
+        back: "లాగిన్‌కు తిరిగి వెళ్లండి"
+    }
+};
+
+function Auth({lang, setLang, initialView='login'}) {
+
+   const A = {
+    ...(NEW[lang] || NEW.en),
+    ...AUTH_I18N[lang]
+};
+
+    const [view, setView] = useState(initialView);
+
+    const [f, setF] = useState({
+        name: '',
+        username: '',
+        password: '',
+        confirm: ''
+    });
+
+    const [agree, setAgree] = useState(false);
+    const [err, setErr] = useState('');
+    const [info, setInfo] = useState('');
+
+    const [loading, setLoading] = useState(false);
+
+    const set = k => e => {
+        const v = e.target.value;
+        setF(x => ({...x, [k]: v}));
+    };
+
+    const go = v => {
+        setErr('');
+        setInfo('');
+        setView(v);
+    };
+
+    // SIGN UP
+    const reg = async () => {
+
+        if (loading) return;
+
+        if (f.password !== f.confirm)
+            return setErr(A.nomatch);
+
+        if (!agree)
+            return setErr(A.needTerms);
+
+        setLoading(true);
+        setErr('');
+
+        try {
+            const r = await post('/api/register', f);
+
+            if (r.error) {
+                setErr(r.error);
+            } else {
+                setInfo(A.created);
+
+                setF({
+                    name: '',
+                    username: f.username,
+                    password: '',
+                    confirm: ''
+                });
+
+                setView('login');
+            }
+        } catch (e) {
+            setErr('Registration failed. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // LOGIN
+    const login = async () => {
+
+        if (loading) return;
+
+        setLoading(true);
+        setErr('');
+
+        try {
+            const r = await post('/api/login', f);
+
+            if (r.error) {
+                setErr(r.error);
+            } else {
+                location.reload();
+            }
+        } catch (e) {
+            setErr('Login failed. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const isLogin = view === 'login';
+
+    return html`
+        <div class="auth-screen">
+
+          <div class="language-selector">
+    <select
+        value=${lang}
+        onChange=${e => setLang(e.target.value)}
+    >
+        <option value="en">🌐 English</option>
+        <option value="mr">🌐 मराठी</option>
+        <option value="hi">🌐 हिन्दी</option>
+        <option value="te">🌐 తెలుగు</option>
+    </select>
+</div>
+
+            <div class="auth-card">
+
+                <div style="text-align:center; font-size:55px; margin-bottom:5px;">
+                    🤝
+                </div>
+
+<h1 class="auth-heading">
+    ${isLogin ? AUTH_I18N[lang].welcome : AUTH_I18N[lang].create}
+</h1>
+
+<p class="auth-subtitle">
+    ${AUTH_I18N[lang].subtitle}
+</p>
+
+                ${info ? html`
+                    <div class="bg-emerald-50 text-emerald-800 rounded-xl p-3 text-sm mb-3">
+                        ${info}
+                    </div>
+                ` : ''}
+
+                ${!isLogin ? html`
+                    <${Field}
+                        label=${A.name}
+                        icon="👤"
+                        value=${f.name}
+                        onInput=${set('name')}
+                        onEnter=${reg}
+                    />
+                ` : ''}
+
+                <${Field}
+                    label=${A.user}
+                    icon="👤"
+                    value=${f.username}
+                    onInput=${set('username')}
+                    onEnter=${isLogin ? login : reg}
+                />
+
+                <${Field}
+                    label=${isLogin ? 'Password' : A.pass}
+                    icon="🔒"
+                    pw=${true}
+                    value=${f.password}
+                    onInput=${set('password')}
+                    onEnter=${isLogin ? login : reg}
+                />
+
+                ${!isLogin ? html`
+                    <${Field}
+                        label=${A.pass2}
+                        icon="🔒"
+                        pw=${true}
+                        value=${f.confirm}
+                        onInput=${set('confirm')}
+                        onEnter=${reg}
+                    />
+
+                    <label class="flex items-start gap-2 mt-4 text-sm">
+                        <input
+                            type="checkbox"
+                            checked=${agree}
+                            onChange=${e => setAgree(e.target.checked)}
+                            class="mt-1"
+                        />
+                        <span>${A.terms}</span>
+                    </label>
+                ` : ''}
+
+                ${err ? html`
+                    <div class="bg-red-50 text-red-700 rounded-xl p-3 mt-3 text-sm">
+                        ${err}
+                    </div>
+                ` : ''}
+
+                <button
+                    onClick=${isLogin ? login : reg}
+                    disabled=${loading}
+                    class="w-full h-12 rounded-xl mt-5
+                           bg-gradient-to-r from-blue-700 to-blue-900
+                           text-white font-bold text-base
+                           hover:shadow-lg disabled:opacity-60">
+
+                    ${loading
+                        ? 'Please wait...'
+                        : isLogin ? '➜ Login' : 'Create Account'}
+                </button>
+
+                <div class="flex items-center gap-3 my-4">
+                    <div class="flex-1 border-t border-slate-300"></div>
+                    <span class="text-sm text-slate-500">or</span>
+                    <div class="flex-1 border-t border-slate-300"></div>
+                </div>
+
+                <button
+                    onClick=${() => go(isLogin ? 'register' : 'login')}
+                    class="w-full h-12 rounded-xl border-2
+                           border-blue-600 text-blue-900 font-bold
+                           hover:bg-blue-50">
+
+                    ${isLogin
+                        ? '＋ Create Account'
+                        : '← Back to Login'}
+                </button>
+
+                <div class="text-center mt-4">
+                    <${LangBtn} lang=${lang} setLang=${setLang}/>
+                </div>
+
+            </div>
+        </div>
+    `;
 }
 
 function History({t, A, onBack}) {
@@ -1046,8 +1341,10 @@ function SettingsPage({me,lang,setLang,setTab,onLogout,theme,setTheme}) {
 
 
 function App() {
- const [lang,setLang]=useState('mr'),t=TXT[lang],A=NEW[lang];
- const [tab,setTab]=useState(0),[mode,setMode]=useState(''),[me,setMe]=useState(null),[authView,setAuthView]=useState('welcome');
+ const [lang,setLang]=useState('mr');
+const t = TXT[lang] || TXT.en;
+const A = NEW[lang] || NEW.en;
+ const [tab,setTab]=useState(0),[mode,setMode]=useState(''),[me,setMe]=useState(null),[authView,setAuthView]=useState('login'); 
  const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
  const [profileMenuOpen,setProfileMenuOpen]=useState(false);
 
