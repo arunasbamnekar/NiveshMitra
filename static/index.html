@@ -3,88 +3,13 @@
 <title>NiveshMitra</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
-
-<style>
-    * {
-        box-sizing: border-box;
-    }
-
-    body {
-        margin: 0;
-        padding: 0;
-        font-family: 'Inter', sans-serif;
-        min-height: 100vh;
-    }
-
-    .auth-screen {
-        width: 100%;
-        min-height: 100vh;
-        position: relative;
-        background-image: url("/static/Front_Page.jpg");
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-    }
-
-    .auth-card {
-        position: absolute;
-        top: 50%;
-        right: 2.5%;
-        transform: translateY(-50%);
-        width: 28%;
-        max-width: 440px;
-        padding: 20px;
-        background: transparent;
-        color: #102A56;
-    }
-
-    /* LANGUAGE DROPDOWN */
-    .language-selector {
-        position: absolute;
-        top: 25px;
-        right: 35px;
-        z-index: 1000;
-    }
-
-    .language-selector select {
-        padding: 10px 18px;
-        border: 1px solid #dbeafe;
-        border-radius: 25px;
-        background: white;
-        color: #12366D;
-        font-weight: 600;
-        font-size: 15px;
-        cursor: pointer;
-        box-shadow: 0 3px 12px rgba(0,0,0,0.12);
-    }
-
-    @media (max-width: 650px) {
-        .auth-screen {
-            min-height: 100svh;
-            background-size: auto 100%;
-            background-position: 30% center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px 12px;
-        }
-
-        .auth-card {
-            position: relative;
-            top: auto;
-            right: auto;
-            transform: none;
-            width: 100%;
-            max-width: 390px;
-            padding: 22px;
-            background: rgba(255,255,255,0.97);
-            border-radius: 22px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.18);
-        }
-    }
-</style>
-
-</head>
+<style>body{font-family:Inter,'Noto Sans Devanagari',sans-serif;background:#F4F6FA;color:#0F2344}.dv{font-family:'Noto Sans Devanagari',Inter,sans-serif}</style><style>
+ body{font-family:Inter,'Noto Sans Devanagari',sans-serif;background:linear-gradient(135deg,#f3f6fc 0%,#eaf0fb 100%);color:#102a56}
+ .dv{font-family:'Noto Sans Devanagari',Inter,sans-serif}
+ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #5fd3c8;outline-offset:2px}
+ table th{font-weight:700}
+ @media(max-width:640px){body{font-size:14px} nav button{min-width:95px}}
+</style></head>
 <body><div id="app"></div>
 <script type="module">
 import {html, render, useState, useEffect} from 'https://unpkg.com/htm@3.1.1/preact/standalone.module.js';
@@ -131,9 +56,7 @@ function Ev({e, t}) {
 }
 
 function Work({t, A, lang, name}) {
-  const [goal, setGoal] = useState(t.chips[0]);
-  const [responseLanguage, setResponseLanguage] = useState('auto');
-  const [ev, setEv] = useState([]); const [busy, setBusy] = useState(false); const [ran, setRan] = useState(false);
+  const [goal, setGoal] = useState(t.chips[0]); const [ev, setEv] = useState([]); const [busy, setBusy] = useState(false); const [ran, setRan] = useState(false);
   const [vc, setVc] = useState(false); const [talk, setTalk] = useState(false); const [tech, setTech] = useState(false); const [demo, setDemo] = useState(false);
   const [q, setQ] = useState([]); const [edit, setEdit] = useState(null); const [msg, setMsg] = useState(''); const [bad, setBad] = useState([]); const [ok, setOk] = useState({}); const [sm, setSm] = useState({});
   const L = lang === 'mr' ? 'mr-IN' : 'en-IN';
@@ -141,99 +64,13 @@ function Work({t, A, lang, name}) {
   useEffect(() => { const cmd=sessionStorage.getItem('niveshVoiceCommand'); if(cmd){sessionStorage.removeItem('niveshVoiceCommand'); setGoal(cmd); run(cmd);} }, []);
   const run = g => {
     if (busy) return; setGoal(g); setEv([]); setBusy(true); setRan(true); let fin = false;
-    const es = new EventSource(
-    '/api/stream?goal=' + encodeURIComponent(g) +
-    '&language=' + encodeURIComponent(responseLanguage)
-    );
+    const es = new EventSource('/api/stream?goal=' + encodeURIComponent(g));
     es.addEventListener('event', m => setEv(x => [...x, JSON.parse(m.data)]));
     const end = () => { if (fin) return; fin = true; es.close(); setBusy(false); load(); if (talk && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(t.fin); u.lang = L; speechSynthesis.speak(u); } };
     es.addEventListener('done', end); es.addEventListener('error', m => { if (m.data) setEv(x => [...x, {type: 'refusal'}]); end(); });
   };
-  const speak = async () => {
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    return alert('Microphone recording is not supported in this browser.');
-  }
-
-  if (vc) {
-    const recorder = window.__niveshRecorder;
-    if (recorder && recorder.state === 'recording') {
-      recorder.stop();
-    }
-    return;
-  }
-
-  try {
-    setVc(true);
-
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const chunks = [];
-
-    const types = [
-      'audio/webm;codecs=opus',
-      'audio/webm',
-      'audio/mp4'
-    ];
-
-    const mimeType = types.find(type => MediaRecorder.isTypeSupported(type));
-
-    const recorder = mimeType
-      ? new MediaRecorder(stream, { mimeType })
-      : new MediaRecorder(stream);
-
-    recorder.ondataavailable = e => {
-      if (e.data.size > 0) chunks.push(e.data);
-    };
-
-    recorder.onstop = async () => {
-      stream.getTracks().forEach(track => track.stop());
-
-      try {
-        const blob = new Blob(chunks, {
-          type: recorder.mimeType || 'audio/webm'
-        });
-
-        const formData = new FormData();
-        const extension = recorder.mimeType.includes('mp4') ? 'mp4' : 'webm';
-
-        formData.append('audio', blob, `voice_input.${extension}`);
-
-        const response = await fetch('/api/transcribe', {
-          method: 'POST',
-          body: formData
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || 'Transcription failed');
-        }
-
-        if (data.text && data.text.trim()) {
-          const transcript = data.text.trim();
-          setGoal(transcript);
-          run(transcript);
-        } else {
-          alert('Could not understand the audio. Please try again.');
-        }
-
-      } catch (err) {
-        console.error('Voice transcription error:', err);
-        alert('Voice transcription failed: ' + err.message);
-      } finally {
-        setVc(false);
-      }
-    };
-
-    window.__niveshRecorder = recorder;
-    recorder.start();
-
-  } catch (err) {
-    setVc(false);
-    console.error('Microphone error:', err);
-    alert('Could not access microphone: ' + err.message);
-  }
-};
-  const approve = id => post('/api/approve', {id}).then(() => setOk(o => ({...o, [id]: 1})));
+  const speak = () => { const S = window.SpeechRecognition || window.webkitSpeechRecognition; if (!S) return alert('Chrome / Edge'); const r = new S(); r.lang = L; r.onstart = () => setVc(true); r.onend = () => setVc(false); r.onresult = e => setGoal(e.results[0][0].transcript); r.start(); };
+  const approve = id => post('/api/approve', {id}).then(r => { if (r.status === 'approved_scheduled') { setOk(o => ({...o, [id]: 1})); } else { alert('Approval failed: ' + (r.reason || r.status || 'Please try again.')); } }).catch(() => alert('Approval failed. Please try again.'));
   const save = id => post('/api/update_message', {id, message: msg}).then(r => { if (r.ok) { setEdit(null); setBad([]); load(); } else setBad(r.violations); });
   const wa = m => { if (m.phone.startsWith('90000') && !confirm(t.fake)) return; window.open('https://wa.me/91' + m.phone.slice(-10) + '?text=' + encodeURIComponent(m.message), '_blank'); };
   const queued = ev.filter(e => e.type === 'tool_result' && e.tool === 'schedule_message' && (e.result || {}).status === 'pending_approval').length;
@@ -250,19 +87,7 @@ function Work({t, A, lang, name}) {
      <button aria-label="mic" onClick=${speak} class=${'h-12 w-12 rounded-xl ' + (vc ? 'bg-red-300' : 'bg-teal-300')}>🎤</button>
      <button onClick=${() => run(goal)} disabled=${busy} class="dv h-12 px-5 rounded-xl bg-blue-600 font-semibold disabled:opacity-50">${busy ? t.work : t.run}</button></div>
     <div class="flex gap-2 flex-wrap mt-3 items-center">${[0, 1].map(i => html`<button onClick=${() => run(t.chips[i])} class="dv text-sm font-semibold rounded-lg px-4 py-2 bg-[#1B3A66] text-blue-50">${t.chipn[i]}</button>`)}
-     
-     <select
-  value=${responseLanguage}
-  onChange=${e => setResponseLanguage(e.target.value)}
-  class="rounded-lg px-3 py-2 text-sm text-[#102A56] bg-white"
->
-  <option value="auto">Auto Detect</option>
-  <option value="mr">मराठी</option>
-  <option value="hi">हिंदी</option>
-  <option value="en">English</option>
-</select>
-
-      <label class="dv text-xs text-blue-100 ml-auto"><input type="checkbox" checked=${talk} onChange=${e => setTalk(e.target.checked)}/> ${t.voice}</label></div>
+     <label class="dv text-xs text-blue-100 ml-auto"><input type="checkbox" checked=${talk} onChange=${e => setTalk(e.target.checked)}/> ${t.voice}</label></div>
     <button onClick=${() => setDemo(!demo)} class="dv text-xs text-blue-200 underline mt-3">${A.demoT}</button>
     ${demo ? html`<div class="flex gap-2 flex-wrap mt-2">${[2, 3].map(i => html`<button onClick=${() => run(t.chips[i])} class="dv text-xs rounded-lg px-3 py-2 border border-blue-300 text-blue-100">${t.chipn[i]}</button>`)}</div>` : ''}</section>
    <div class="grid lg:grid-cols-5 gap-4"><div class="lg:col-span-3"><${Card} title=${A.resT} right=${busy ? html`<${Chip} c="a">${t.work}<//>` : ran ? html`<button onClick=${() => setTech(!tech)} class="dv text-xs text-blue-700 underline">${tech ? A.techHide : A.techShow}</button>` : ''}>
@@ -278,407 +103,20 @@ function Work({t, A, lang, name}) {
         ${ok[m.id] && html`<button onClick=${() => wa(m)} class="dv rounded-lg bg-emerald-600 text-white text-sm font-semibold px-4 h-10">${t.wa}</button>`}</div>`}</div>`) : html`<p class="dv text-sm text-slate-500">${t.none}</p>`}<//></div></div></div>`;
 }
 
-
-
 function Clients({t, A, onBack}) {
-
-  const [rows, setRows] = useState([]);
-  const [note, setNote] = useState(null);
-  const [uploading, setUploading] = useState(false);
-
-  const load = () =>
-    J('/api/clients').then(setRows);
-
-  useEffect(load, []);
-
-  // CLIENT DUE COUNTS
-  const overdue = rows.filter(r => Number(r.days_left) < 0).length;
-
-  const dueToday = rows.filter(r => Number(r.days_left) === 0).length;
-
-  const due7 = rows.filter(r =>
-    Number(r.days_left) >= 1 &&
-    Number(r.days_left) <= 7
-  ).length;
-
-  const due30 = rows.filter(r =>
-    Number(r.days_left) >= 8 &&
-    Number(r.days_left) <= 30
-  ).length;
-
-
-  // CSV UPLOAD
-  const up = async e => {
-
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const f = new FormData();
-    f.append('file', file);
-
-    setUploading(true);
-    setNote(null);
-
-    try {
-
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: f
-      });
-
-      const d = await response.json();
-
-      if (!response.ok || d.error) {
-
-        setNote({
-          error: d.error || 'CSV upload failed.'
-        });
-
-      } else {
-
-        setNote({
-          added: d.added,
-          updated: d.updated,
-          skipped: d.skipped,
-          count: d.count,
-          consent: d.consent_assumed
-});
-
-        load();
-
-      }
-
-    } catch (err) {
-
-      setNote({
-        error: 'Upload failed. Please try again.'
-      });
-
-    } finally {
-
-      setUploading(false);
-      e.target.value = '';
-
-    }
-  };
-
-
-  return html`
-   <${Page}
-     title=${t.cl + ' (' + rows.length + ')'}
-     onBack=${onBack}
-     A=${A}
-   >
-
-    <!-- CLIENT DUE SUMMARY -->
-    <section class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
-
-      <div class="bg-white border border-red-200 rounded-2xl p-4">
-        <p class="text-sm font-semibold text-red-600">
-          Overdue
-        </p>
-        <h2 class="text-3xl font-bold text-red-700 mt-2">
-          ${overdue}
-        </h2>
-        <p class="text-xs text-slate-500 mt-1">
-          Past due date
-        </p>
-      </div>
-
-      <div class="bg-white border border-amber-200 rounded-2xl p-4">
-        <p class="text-sm font-semibold text-amber-600">
-          Due Today
-        </p>
-        <h2 class="text-3xl font-bold text-amber-700 mt-2">
-          ${dueToday}
-        </h2>
-        <p class="text-xs text-slate-500 mt-1">
-          Renewal today
-        </p>
-      </div>
-
-      <div class="bg-white border border-blue-200 rounded-2xl p-4">
-        <p class="text-sm font-semibold text-blue-600">
-          Due in 1–7 Days
-        </p>
-        <h2 class="text-3xl font-bold text-blue-700 mt-2">
-          ${due7}
-        </h2>
-        <p class="text-xs text-slate-500 mt-1">
-          Upcoming renewals
-        </p>
-      </div>
-
-      <div class="bg-white border border-emerald-200 rounded-2xl p-4">
-        <p class="text-sm font-semibold text-emerald-600">
-          Due in 8–30 Days
-        </p>
-        <h2 class="text-3xl font-bold text-emerald-700 mt-2">
-          ${due30}
-        </h2>
-        <p class="text-xs text-slate-500 mt-1">
-          Future renewals
-        </p>
-      </div>
-
-    </section>
-
-
-    <!-- CSV UPLOAD SECTION -->
-    <section class="bg-white border border-slate-200 rounded-2xl p-5">
-
-      <h3 class="font-bold text-[#102A56] mb-3">
-        📁 Import Client Data
-      </h3>
-
-      <p class="dv text-sm mb-4 text-slate-600">
-        ${A.csvHelp}
-      </p>
-
-      <div class="flex flex-wrap gap-3">
-
-        <a
-          href="/api/sample.csv"
-          class="dv inline-flex items-center h-11 px-5 rounded-xl border border-blue-600 text-blue-700 font-semibold">
-          ⬇ ${A.sample}
-        </a>
-
-        <label
-          class="dv inline-flex items-center h-11 px-5 rounded-xl bg-blue-600 text-white font-semibold cursor-pointer">
-
-          ${uploading ? '⏳ Uploading...' : '⬆ ' + A.upload}
-
-          <input
-            type="file"
-            accept=".csv"
-            class="hidden"
-            disabled=${uploading}
-            onChange=${up}
-          />
-
-        </label>
-
-      </div>
-
-      <p class="text-xs text-slate-500 mt-3">
-        ${t.cols}
-      </p>
-
-
-      <!-- CSV SUCCESS MESSAGE -->
-      ${note && html`
-
-        <div class=${'mt-4 rounded-xl p-4 border ' +
-          (note.error
-            ? 'bg-red-50 border-red-200'
-            : 'bg-emerald-50 border-emerald-200')}>
-
-          ${note.error
-            ? html`
-                <p class="font-bold text-red-700">
-                  ⚠ Upload Failed
-                </p>
-                <p class="text-sm text-red-600 mt-1">
-                  ${note.error}
-                </p>
-              `
-            : html`
-                <p class="font-bold text-emerald-800">
-                  ✓ CSV Import Completed Successfully
-                </p>
-
-                
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-
-  <div class="bg-white rounded-xl p-3 border border-emerald-200">
-    <h2 class="text-2xl font-bold text-emerald-700">
-      ${note.added}
-    </h2>
-    <p class="text-xs text-slate-600">
-      New Clients Added
-    </p>
-  </div>
-
-  <div class="bg-white rounded-xl p-3 border border-blue-200">
-    <h2 class="text-2xl font-bold text-blue-700">
-      ${note.updated}
-    </h2>
-    <p class="text-xs text-slate-600">
-      Existing Clients Updated
-    </p>
-  </div>
-
-  <div class="bg-white rounded-xl p-3 border border-amber-200">
-    <h2 class="text-2xl font-bold text-amber-700">
-      ${note.skipped}
-    </h2>
-    <p class="text-xs text-slate-600">
-      Clients Skipped
-    </p>
-  </div>
-
-  <div class="bg-white rounded-xl p-3 border border-slate-200">
-    <h2 class="text-2xl font-bold text-[#102A56]">
-      ${note.count}
-    </h2>
-    <p class="text-xs text-slate-600">
-      Total Processed
-    </p>
-  </div>
-
-</div>
-
-${note.consent ? html`
-  <p class="text-xs text-amber-700 mt-3">
-    ⚠ Consent column missing; default consent was applied.
-  </p>
-`:''}
-
-              `
-          }
-
-        </div>
-
-      `}
-
-    </section>
-
-
-    <!-- CLIENT TABLE -->
-    <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden mt-4">
-
-      <div class="p-4 border-b border-slate-200 flex justify-between items-center">
-
-        <h3 class="font-bold text-[#102A56]">
-          Client Records
-        </h3>
-
-        <span class="text-xs text-slate-500">
-          Total: ${rows.length}
-        </span>
-
-      </div>
-
-      <div class="overflow-auto max-h-[520px]">
-
-        <table class="w-full text-sm text-left whitespace-nowrap">
-
-          <thead class="sticky top-0 bg-slate-100 text-slate-600 dv">
-
-            <tr>
-
-              ${[
-                'Sr. No.',
-                'Name',
-                'Mobile No.',
-                'Language',
-                'Product',
-                'Amount',
-                'Due',
-                'Consent'
-              ].map(h => html`
-                <th class="px-4 py-3 font-semibold">
-                  ${h}
-                </th>
-              `)}
-
-            </tr>
-
-          </thead>
-
-          <tbody>
-
-            ${rows.map((r, i) => {
-
-              const due = Number(r.days_left);
-
-              return html`
-
-                <tr class=${'border-t border-slate-100 ' +
-                  (i % 2 ? 'bg-slate-50' : '')}>
-
-                  <!-- SERIAL NUMBER -->
-                  <td class="px-4 py-3 font-semibold text-slate-500">
-                    ${i + 1}
-                  </td>
-
-                  <!-- CLIENT NAME -->
-                  <td class="px-4 py-2.5 font-medium">
-                    ${r.name}
-                  </td>
-
-                  <!-- MOBILE NUMBER -->
-                  <td class="px-4 py-2.5">
-                    ${r.phone || '—'}
-                  </td>
-
-                  <!-- LANGUAGE -->
-                  <td class="px-4 dv">
-                    ${r.language === 'mr' ? A.mr : A.hi}
-                  </td>
-
-                  <!-- PRODUCT -->
-                  <td class="px-4">
-                    ${r.product_type}
-                  </td>
-
-                  <!-- AMOUNT -->
-                  <td class="px-4 font-medium">
-                    ₹${r.amount}
-                  </td>
-
-                  <!-- DUE -->
-                  <td class="px-4">
-
-                    <${Chip}
-                      c=${due < 0 || due <= 3 ? 'r' : due <= 7 ? 'a' : 'g'}
-                    >
-
-                      ${due < 0
-                        ? Math.abs(due) + ' days overdue'
-                        : due === 0
-                          ? A.today
-                          : due + ' ' + A.days
-                      }
-
-                    <//>
-
-                  </td>
-
-                  <!-- CONSENT -->
-                  <td class="px-4">
-
-                    <${Chip} c=${r.consent ? 'g' : 'r'}>
-                      ${r.consent ? A.yes : A.no}
-                    <//>
-
-                  </td>
-
-                </tr>
-
-              `;
-
-            })}
-
-            ${rows.length === 0 && html`
-              <tr>
-                <td colspan="8" class="text-center py-8 text-slate-500">
-                  No clients found.
-                </td>
-              </tr>
-            `}
-
-          </tbody>
-
-        </table>
-
-      </div>
-f
-    </section>
-
-   <//>`;
+  const [rows, setRows] = useState([]); const [note, setNote] = useState('');
+  const load = () => J('/api/clients').then(setRows); useEffect(load, []);
+  const up = e => { const f = new FormData(); f.append('file', e.target.files[0]); fetch('/api/upload', {method: 'POST', body: f}).then(r => r.json()).then(d => { setNote(d.error ? '⚠ ' + d.error : A.upok + ' ' + d.count + (d.consent_assumed ? ' (' + A.consentAssumed + ')' : '')); load(); }); e.target.value = ''; };
+  return html`<${Page} title=${t.cl + ' (' + rows.length + ')'} onBack=${onBack} A=${A}>
+   <section class="bg-white border border-slate-200 rounded-2xl p-5"><p class="dv text-sm mb-3">${A.csvHelp}</p>
+    <div class="flex flex-wrap gap-3"><a href="/api/sample.csv" class="dv inline-flex items-center h-11 px-5 rounded-xl border border-blue-600 text-blue-700 font-semibold">⬇ ${A.sample}</a>
+     <label class="dv inline-flex items-center h-11 px-5 rounded-xl bg-blue-600 text-white font-semibold cursor-pointer">⬆ ${A.upload}<input type="file" accept=".csv" class="hidden" onChange=${up}/></label></div>
+    <p class="text-xs text-slate-500 mt-3">${t.cols}</p>${note && html`<p class="dv text-sm font-semibold mt-2">${note}</p>`}</section>
+   <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden"><div class="overflow-auto max-h-[520px]"><table class="w-full text-sm text-left">
+    <thead class="sticky top-0 bg-slate-100 text-slate-600 dv"><tr>${A.h.map(h => html`<th class="px-4 py-3 font-semibold">${h}</th>`)}</tr></thead>
+    <tbody>${rows.map((r, i) => html`<tr class=${'border-t border-slate-100 ' + (i % 2 ? 'bg-slate-50' : '')}><td class="px-4 py-2.5 font-medium">${r.name}</td><td class="px-4 dv">${r.language === 'mr' ? A.mr : A.hi}</td><td class="px-4">${r.product_type}</td><td class="px-4">₹${r.amount}</td>
+      <td class="px-4"><${Chip} c=${r.days_left <= 3 ? 'r' : r.days_left <= 7 ? 'a' : 'g'}>${r.days_left === 0 ? A.today : r.days_left + ' ' + A.days}<//></td><td class="px-4"><${Chip} c=${r.consent ? 'g' : 'r'}>${r.consent ? A.yes : A.no}<//></td></tr>`)}</tbody></table></div></section><//>`;
 }
-
 
 function Safety({t, A}) {
   const [ev, setEv] = useState(null); const [x, setX] = useState(''); const [res, setRes] = useState(null); const [st, setSt] = useState({}); const [show, setShow] = useState(false);
@@ -762,304 +200,32 @@ const Field = ({label, icon, pw, value, onInput, onEnter}) => {
     <input type=${pw && !show ? 'password' : 'text'} value=${value} onInput=${onInput} onKeyDown=${e => e.key === 'Enter' && onEnter()} class="flex-1 h-full outline-none text-slate-900 font-normal bg-transparent"/>
     ${pw ? html`<button type="button" aria-label="show or hide password" onClick=${() => setShow(!show)} class="text-sm px-1">${show ? '🙈' : '👁'}</button>` : ''}</div></label>`;
 };
-const LangBtn = ({lang, setLang}) => html`
-    <div class="flex justify-end mb-3">
-        <select
-            value=${lang}
-            onChange=${e => setLang(e.target.value)}
-            class="px-4 py-2 rounded-xl border border-blue-200
-                   bg-white text-[#12366D] font-semibold
-                   text-sm shadow-sm outline-none cursor-pointer">
+const LangBtn = ({lang, setLang, dark}) => html`<button onClick=${() => setLang(lang === 'mr' ? 'en' : 'mr')} class=${'h-10 px-4 rounded-xl text-sm font-semibold border ' + (dark ? 'border-white/40 text-white' : 'border-slate-300 text-slate-700 bg-white')}>${lang === 'mr' ? 'English' : 'मराठी'}</button>`;
 
-            <option value="en">🌐 English</option>
-            <option value="mr">🌐 मराठी</option>
-            <option value="hi">🌐 हिन्दी</option>
-            <option value="te">🌐 తెలుగు</option>
-
-        </select>
-    </div>
-`;
-
-const AUTH_I18N = {
-    en: {
-        login: "Login",
-        create: "Create Account",
-        welcome: "Welcome Back!",
-        subtitle: "Sign in to your NiveshMitra account",
-        name: "Full Name",
-        user: "Username",
-        pass: "Password",
-        pass2: "Confirm Password",
-        terms: "I agree to the terms and conditions",
-        signup: "Create Account",
-        back: "Back to Login"
-    },
-
-    mr: {
-        login: "लॉगिन",
-        create: "खाते तयार करा",
-        welcome: "पुन्हा स्वागत आहे!",
-        subtitle: "तुमच्या NiveshMitra खात्यात प्रवेश करा",
-        name: "पूर्ण नाव",
-        user: "वापरकर्ता नाव",
-        pass: "पासवर्ड",
-        pass2: "पासवर्ड पुन्हा टाका",
-        terms: "मी नियम व अटी मान्य करतो",
-        signup: "खाते तयार करा",
-        back: "लॉगिनवर परत जा"
-    },
-
-    hi: {
-        login: "लॉगिन",
-        create: "खाता बनाएं",
-        welcome: "वापसी पर स्वागत है!",
-        subtitle: "अपने NiveshMitra खाते में लॉगिन करें",
-        name: "पूरा नाम",
-        user: "उपयोगकर्ता नाम",
-        pass: "पासवर्ड",
-        pass2: "पासवर्ड की पुष्टि करें",
-        terms: "मैं नियम और शर्तों से सहमत हूं",
-        signup: "खाता बनाएं",
-        back: "लॉगिन पर वापस जाएं"
-    },
-
-    te: {
-        login: "లాగిన్",
-        create: "ఖాతాను సృష్టించండి",
-        welcome: "మీకు స్వాగతం!",
-        subtitle: "మీ NiveshMitra ఖాతాలోకి లాగిన్ అవ్వండి",
-        name: "పూర్తి పేరు",
-        user: "వినియోగదారు పేరు",
-        pass: "పాస్‌వర్డ్",
-        pass2: "పాస్‌వర్డ్‌ను నిర్ధారించండి",
-        terms: "నేను నిబంధనలు మరియు షరతులను అంగీకరిస్తున్నాను",
-        signup: "ఖాతాను సృష్టించండి",
-        back: "లాగిన్‌కు తిరిగి వెళ్లండి"
-    }
-};
-
-function Auth({lang, setLang, initialView='login'}) {
-
-   const A = {
-    ...(NEW[lang] || NEW.en),
-    ...AUTH_I18N[lang]
-};
-
-    const [view, setView] = useState(initialView);
-
-    const [f, setF] = useState({
-        name: '',
-        username: '',
-        password: '',
-        confirm: ''
-    });
-
-    const [agree, setAgree] = useState(false);
-    const [err, setErr] = useState('');
-    const [info, setInfo] = useState('');
-
-    const [loading, setLoading] = useState(false);
-
-    const set = k => e => {
-        const v = e.target.value;
-        setF(x => ({...x, [k]: v}));
-    };
-
-    const go = v => {
-        setErr('');
-        setInfo('');
-        setView(v);
-    };
-
-    // SIGN UP
-    const reg = async () => {
-
-        if (loading) return;
-
-        if (f.password !== f.confirm)
-            return setErr(A.nomatch);
-
-        if (!agree)
-            return setErr(A.needTerms);
-
-        setLoading(true);
-        setErr('');
-
-        try {
-            const r = await post('/api/register', f);
-
-            if (r.error) {
-                setErr(r.error);
-            } else {
-                setInfo(A.created);
-
-                setF({
-                    name: '',
-                    username: f.username,
-                    password: '',
-                    confirm: ''
-                });
-
-                setView('login');
-            }
-        } catch (e) {
-            setErr('Registration failed. Please try again.');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    // LOGIN
-    const login = async () => {
-
-        if (loading) return;
-
-        setLoading(true);
-        setErr('');
-
-        try {
-            const r = await post('/api/login', f);
-
-            if (r.error) {
-                setErr(r.error);
-            } else {
-                location.reload();
-            }
-        } catch (e) {
-            setErr('Login failed. Please try again.');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const isLogin = view === 'login';
-
-    return html`
-        <div class="auth-screen">
-
-          <div class="language-selector">
-    <select
-        value=${lang}
-        onChange=${e => setLang(e.target.value)}
-    >
-        <option value="en">🌐 English</option>
-        <option value="mr">🌐 मराठी</option>
-        <option value="hi">🌐 हिन्दी</option>
-        <option value="te">🌐 తెలుగు</option>
-    </select>
-</div>
-
-            <div class="auth-card">
-
-                <div style="text-align:center; font-size:55px; margin-bottom:5px;">
-                    🤝
-                </div>
-
-<h1 class="auth-heading">
-    ${isLogin ? AUTH_I18N[lang].welcome : AUTH_I18N[lang].create}
-</h1>
-
-<p class="auth-subtitle">
-    ${AUTH_I18N[lang].subtitle}
-</p>
-
-                ${info ? html`
-                    <div class="bg-emerald-50 text-emerald-800 rounded-xl p-3 text-sm mb-3">
-                        ${info}
-                    </div>
-                ` : ''}
-
-                ${!isLogin ? html`
-                    <${Field}
-                        label=${A.name}
-                        icon="👤"
-                        value=${f.name}
-                        onInput=${set('name')}
-                        onEnter=${reg}
-                    />
-                ` : ''}
-
-                <${Field}
-                    label=${A.user}
-                    icon="👤"
-                    value=${f.username}
-                    onInput=${set('username')}
-                    onEnter=${isLogin ? login : reg}
-                />
-
-                <${Field}
-                    label=${isLogin ? 'Password' : A.pass}
-                    icon="🔒"
-                    pw=${true}
-                    value=${f.password}
-                    onInput=${set('password')}
-                    onEnter=${isLogin ? login : reg}
-                />
-
-                ${!isLogin ? html`
-                    <${Field}
-                        label=${A.pass2}
-                        icon="🔒"
-                        pw=${true}
-                        value=${f.confirm}
-                        onInput=${set('confirm')}
-                        onEnter=${reg}
-                    />
-
-                    <label class="flex items-start gap-2 mt-4 text-sm">
-                        <input
-                            type="checkbox"
-                            checked=${agree}
-                            onChange=${e => setAgree(e.target.checked)}
-                            class="mt-1"
-                        />
-                        <span>${A.terms}</span>
-                    </label>
-                ` : ''}
-
-                ${err ? html`
-                    <div class="bg-red-50 text-red-700 rounded-xl p-3 mt-3 text-sm">
-                        ${err}
-                    </div>
-                ` : ''}
-
-                <button
-                    onClick=${isLogin ? login : reg}
-                    disabled=${loading}
-                    class="w-full h-12 rounded-xl mt-5
-                           bg-gradient-to-r from-blue-700 to-blue-900
-                           text-white font-bold text-base
-                           hover:shadow-lg disabled:opacity-60">
-
-                    ${loading
-                        ? 'Please wait...'
-                        : isLogin ? '➜ Login' : 'Create Account'}
-                </button>
-
-                <div class="flex items-center gap-3 my-4">
-                    <div class="flex-1 border-t border-slate-300"></div>
-                    <span class="text-sm text-slate-500">or</span>
-                    <div class="flex-1 border-t border-slate-300"></div>
-                </div>
-
-                <button
-                    onClick=${() => go(isLogin ? 'register' : 'login')}
-                    class="w-full h-12 rounded-xl border-2
-                           border-blue-600 text-blue-900 font-bold
-                           hover:bg-blue-50">
-
-                    ${isLogin
-                        ? '＋ Create Account'
-                        : '← Back to Login'}
-                </button>
-
-                <div class="text-center mt-4">
-                    <${LangBtn} lang=${lang} setLang=${setLang}/>
-                </div>
-
-            </div>
-        </div>
-    `;
+function Auth({lang, setLang, initialView='welcome'}) {
+  const A = NEW[lang]; const [view, setView] = useState(initialView); const [f, setF] = useState({name: '', username: '', password: '', confirm: ''}); const [agree, setAgree] = useState(false); const [err, setErr] = useState(''); const [info, setInfo] = useState('');
+  const set = k => e => { const v = e.target.value; setF(x => ({...x, [k]: v})); }; const go = v => { setErr(''); setView(v); };
+  const reg = () => { if (f.password !== f.confirm) return setErr(A.nomatch); if (!agree) return setErr(A.needTerms); post('/api/register', f).then(r => { if (r.error) setErr(r.error); else { setErr(''); setInfo(A.created); setF(x => ({...x, password: '', confirm: ''})); setView('login'); } }); };
+  const login = () => post('/api/login', f).then(r => { if (r.error) setErr(r.error); else location.reload(); });
+  if (view === 'welcome') return html`<div class="min-h-screen bg-[#000D62] text-white flex flex-col items-center px-6 py-8 text-center">
+    <div class="w-full max-w-3xl flex justify-end"><${LangBtn} lang=${lang} setLang=${setLang} dark=${true}/></div>
+    <h1 class="dv text-4xl font-bold mt-6">${A.wt}</h1><h2 class="dv text-2xl mt-4 font-light">${A.ws}</h2><p class="dv text-blue-100 mt-4 max-w-md">${A.wp}</p>
+    <img src="/static/welcome.png" alt="" class="w-full max-w-md mt-8 rounded-xl"/>
+    <div class="flex gap-1.5 mt-6 items-center"><span class="w-6 h-1.5 rounded-full bg-white"></span><span class="w-1.5 h-1.5 rounded-full bg-white/70"></span><span class="w-1.5 h-1.5 rounded-full bg-white/70"></span></div>
+    <div class="flex gap-3 mt-8 flex-wrap justify-center"><button onClick=${() => go('register')} class="dv h-14 px-8 rounded-2xl bg-white text-[#000D62] font-bold text-lg">${A.create}</button><button onClick=${() => go('login')} class="dv h-14 px-8 rounded-2xl border-2 border-white font-bold text-lg">${A.login}</button></div></div>`;
+  const isLogin = view === 'login';
+  return html`<div class="min-h-screen bg-[#000D62] flex items-center justify-center p-4"><div class="w-full max-w-md bg-white text-[#0F2344] rounded-3xl shadow-2xl p-8">
+    <div class="flex justify-between items-center"><button onClick=${() => go('welcome')} class="dv h-10 px-4 rounded-xl border border-slate-300 text-sm font-semibold">← ${A.back}</button><${LangBtn} lang=${lang} setLang=${setLang}/></div>
+    <div class="flex items-center gap-3 mt-6"><svg width="44" height="44" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0F2344"/><path d="M9 24V10l16 14V10" fill="none" stroke="#5FD3C8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-left"><div class="font-bold text-lg leading-tight">NiveshMitra</div><div class="dv text-xs text-slate-500">${A.tag}</div></div></div>
+    <h1 class="dv text-3xl font-bold mt-6 text-left">${isLogin ? A.login : A.create}</h1>
+    <p class="dv text-sm text-slate-600 mt-1 text-left">${isLogin ? A.newhere : A.already} <button onClick=${() => { setInfo(''); go(isLogin ? 'register' : 'login'); }} class="underline font-semibold text-[#0F2344]">${isLogin ? A.signup : A.signin}</button></p>
+    ${info && isLogin ? html`<p class="dv mt-3 rounded-xl bg-emerald-50 text-emerald-900 px-4 py-2 text-sm text-left">${info}</p>` : ''}
+    ${!isLogin ? html`<${Field} label=${A.name} icon="👤" value=${f.name} onInput=${set('name')} onEnter=${reg}/>` : ''}
+    <${Field} label=${A.user} icon="✉️" value=${f.username} onInput=${set('username')} onEnter=${isLogin ? login : reg}/>
+    <${Field} label=${A.pass} icon="🔑" pw=${true} value=${f.password} onInput=${set('password')} onEnter=${isLogin ? login : reg}/>
+    ${!isLogin ? html`<${Field} label=${A.pass2} icon="🔑" pw=${true} value=${f.confirm} onInput=${set('confirm')} onEnter=${reg}/><label class="dv flex items-start gap-2 mt-4 text-sm text-left"><input type="checkbox" checked=${agree} onChange=${e => setAgree(e.target.checked)} class="mt-1 w-4 h-4"/><span>${A.terms}</span></label>` : ''}
+    ${err ? html`<p class="dv mt-4 rounded-xl bg-red-50 text-red-800 px-4 py-2 text-sm text-left">${err}</p>` : ''}
+    <button onClick=${isLogin ? login : reg} class="dv mt-5 w-full h-12 rounded-xl bg-[#0F2344] text-white font-semibold">${isLogin ? A.login : A.signup}</button></div></div>`;
 }
 
 function History({t, A, onBack}) {
@@ -1150,6 +316,15 @@ function SafetyLogs({lang,A,t}) {
 
 function CalendarInsights({lang}) {
  const [clients,setClients]=useState([]),[ins,setIns]=useState({}),[month,setMonth]=useState(0);
+ const monthOptions=Array.from({length:25},(_,i)=>{
+  const d=new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth()+i-12);
+  return {
+   value:i-12,
+   label:d.toLocaleDateString(lang==='mr'?'mr-IN':'en-IN',{month:'long',year:'numeric'})
+  };
+ });
  useEffect(()=>{J('/api/clients').then(setClients);J('/api/insights').then(setIns);},[]);
  const baseDate=new Date();baseDate.setDate(1);baseDate.setMonth(baseDate.getMonth()+month);
  const label=baseDate.toLocaleDateString(lang==='mr'?'mr-IN':'en-IN',{month:'long',year:'numeric'});
@@ -1157,7 +332,28 @@ function CalendarInsights({lang}) {
  return html`<div class="space-y-4"><${SectionTitle} icon="📆" title="Renewal Calendar & AI Insights" subtitle="Plan upcoming renewals and review your activity"/>
  <div class="grid lg:grid-cols-5 gap-4"><section class="lg:col-span-3 bg-white rounded-2xl border p-4 shadow-sm"><div class="flex justify-between items-center mb-4"><b class="dv text-[#102A56]">Renewal Calendar</b><div class="flex gap-2"><button onClick=${()=>setMonth(m=>m-1)} class="border rounded-lg px-3">‹</button><b class="min-w-28 text-center">${label}</b><button onClick=${()=>setMonth(m=>m+1)} class="border rounded-lg px-3">›</button></div></div><div class="grid grid-cols-7 text-center text-xs font-semibold text-slate-500">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>html`<div class="p-2">${x}</div>`)}</div><div class="grid grid-cols-7 text-center">${Array.from({length:new Date(baseDate.getFullYear(),baseDate.getMonth(),1).getDay()},()=>html`<div class="p-2"></div>`)}${Array.from({length:new Date(baseDate.getFullYear(),baseDate.getMonth()+1,0).getDate()},(_,i)=>{const day=i+1;const matches=items.filter(c=>Number(c.renewal_date.slice(8,10))===day);return html`<div class="p-1"><div title=${matches.map(c=>c.name).join(', ')} class=${'rounded-lg p-2 text-sm '+(matches.length?'bg-teal-100 text-teal-900 font-bold':'bg-slate-50')}>${day}${matches.length?html`<div class="text-[9px]">${matches.length} due</div>`:''}</div></div>`;})}</div><div class="flex gap-4 text-xs text-slate-500 mt-3"><span>● Teal = renewal due</span><span>Calendar data from your clients</span></div></section>
  <section class="lg:col-span-2 bg-white rounded-2xl border p-4 shadow-sm"><b class="dv text-[#102A56]">AI Insights & Reports</b><div class="grid grid-cols-2 gap-2 mt-3"><${Metric} icon="👥" label="Total clients" value=${ins.total_clients??'—'}/><${Metric} icon="📅" label="Renewals (30 days)" value=${ins.renewals_30_days??'—'}/><${Metric} icon="✉️" label="Pending approval" value=${ins.pending??'—'}/><${Metric} icon="✓" tone="green" label="Approved" value=${ins.approved??'—'}/></div><div class="mt-4 space-y-2"><a href="/report" target="_blank" class="block rounded-xl bg-[#102A56] text-white text-center p-3 text-sm font-semibold">Download Compliance Report / Print PDF</a><p class="text-xs text-slate-500">Reports show records for the signed-in account only.</p></div></section></div>
- <section class="bg-white border rounded-2xl p-4"><b class="dv text-[#102A56]">Upcoming Renewal List</b>${items.length?items.map(c=>html`<div class="border-t py-3 flex justify-between gap-2 text-sm"><div><b>${c.name}</b><p class="text-xs text-slate-500">${c.product_name} · ${c.product_type}</p></div><b class="text-[#102A56]">${c.renewal_date}</b></div>`):html`<p class="text-sm text-slate-500 mt-3">No renewals recorded for this month.</p>`}</section></div>`;
+  <section class="bg-white border rounded-2xl p-4 shadow-sm">
+  <div class="flex flex-wrap justify-between items-center gap-3 mb-3">
+   <b class="dv text-[#102A56]">Upcoming Renewal List</b>
+   <select value=${month} onChange=${e=>setMonth(Number(e.target.value))} class="border border-slate-300 rounded-lg px-3 py-2 text-sm text-[#102A56] bg-white">
+    ${monthOptions.map(m=>html`<option value=${m.value}>${m.label}</option>`)}
+   </select>
+  </div>
+  <div class="max-h-72 overflow-y-auto pr-2">
+   ${items.length?items.map(c=>html`
+    <div class="border-t py-3 flex justify-between gap-2 text-sm">
+     <div class="min-w-0">
+      <b>${c.name}</b>
+      <p class="text-xs text-slate-500">${c.product_name} · ${c.product_type}</p>
+     </div>
+     <b class="text-[#102A56] whitespace-nowrap">${c.renewal_date}</b>
+    </div>
+   `):html`<p class="text-sm text-slate-500 py-4">No renewals recorded for this month.</p>`}
+  </div>
+  <p class="text-xs text-slate-400 mt-2">Scroll vertically to view all renewals.</p>
+ </section>
+
+ </div>`;
 }
 
 function AssistantSupport({lang,setLang,onLogout,name,onRunCommand}) {
@@ -1170,193 +366,115 @@ function AssistantSupport({lang,setLang,onLogout,name,onRunCommand}) {
  <section class="bg-white border rounded-2xl p-4"><div class="flex justify-between"><b class="dv text-[#102A56]">Settings</b><span class="text-xs text-slate-500">${name}</span></div><div class="flex flex-wrap gap-2 mt-3"><${ActionBtn} kind="outline" onClick=${()=>setLang(lang==='mr'?'en':'mr')}>🌐 ${lang==='mr'?'Switch to English':'मराठी'}<//><${ActionBtn} kind="red" onClick=${onLogout}>Logout<//></div><p class="text-xs text-slate-500 mt-3">Your account session is protected. Log out when using a shared device.</p></section></div></div></div>`;
 }
 
+function ChatAssistant({lang='mr',setMode}) {
+ const greeting={role:'assistant',content:'नमस्कार! मी NiveshMitra AI आहे. तुम्ही मराठी, हिंदी किंवा English मध्ये प्रश्न विचारू शकता.'};
+ const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[draft,setDraft]=useState('');
+ const [messages,setMessages]=useState([greeting]),[conversationId,setConversationId]=useState(null);
+ const [conversations,setConversations]=useState([]),[showHistory,setShowHistory]=useState(false);
+ const [status,setStatus]=useState(''),[listening,setListening]=useState(false);
 
-function SettingsPage({me,lang,setLang,setTab,onLogout,theme,setTheme}) {
- return html`
- <div class="space-y-5">
+ const loadConversations=async()=>{
+  try { const r=await J('/api/chat/conversations'); setConversations(r.conversations||[]); return r.conversations||[]; }
+  catch(e){setStatus('Could not load chat history.');return [];}
+ };
+ const openConversation=async(id)=>{
+  try {
+   const r=await J('/api/chat/conversations/'+id);
+   if(r.error){setStatus(r.error);return;}
+   setConversationId(id);
+   setMessages((r.messages||[]).map(m=>({role:m.role,content:m.content,actions:m.actions||[]})));
+   if(!(r.messages||[]).length)setMessages([greeting]);
+   setShowHistory(false);
+   setStatus('');
+  } catch(e){setStatus('Could not open this conversation.');}
+ };
+ const createConversation=async()=>{
+  try {
+   const r=await post('/api/chat/conversations',{});
+   if(r.error)throw new Error(r.error);
+   setConversationId(r.conversation_id);
+   setMessages([greeting]);
+   setShowHistory(false);
+   await loadConversations();
+   return r.conversation_id;
+  } catch(e){setStatus('Could not start a new chat. Please try again.');return null;}
+ };
+ useEffect(()=>{
+  if(open){
+   (async()=>{
+    const list=await loadConversations();
+    if(list.length)await openConversation(list[0].id);
+    else {setConversationId(null);setMessages([greeting]);}
+   })();
+  }
+ },[open]);
 
-   <div>
-     <h2 class="text-2xl font-bold text-[#102A56]">Settings</h2>
-     <p class="text-sm text-slate-500 mt-1">
-       Manage your profile, application preferences and support.
-     </p>
-   </div>
+ const send=async()=>{
+  const q=draft.trim(); if(!q||busy)return;
+  setBusy(true);setDraft('');setStatus('');
+  const next=[...messages,{role:'user',content:q}];setMessages(next);
+  try {
+   let id=conversationId;
+   if(!id){id=await createConversation();if(!id){setMessages(v=>[...v.slice(0,-1),{role:'user',content:q}]);return;}}
+   const r=await post('/api/chat',{conversation_id:id,messages:next.slice(-16)});
+   if(r.error)setMessages(v=>[...v,{role:'assistant',content:'⚠️ '+r.error}]);
+   else {if(r.mode)setMode(r.mode);setConversationId(r.conversation_id||id);setMessages(v=>[...v,{role:'assistant',content:r.answer,actions:r.actions||[]}]);await loadConversations();}
+  } catch(e){setMessages(v=>[...v,{role:'assistant',content:'Connection error. Please check the server and try again.'}]);}
+  finally{setBusy(false);}
+ };
+ const startVoice=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){setStatus('Speech recognition is not supported. Try Chrome or Edge.');return;}
+  const rec=new SR();rec.lang=lang==='hi'?'hi-IN':lang==='en'?'en-IN':'mr-IN';rec.interimResults=false;
+  rec.onstart=()=>{setListening(true);setStatus('Listening... Speak now.');};
+  rec.onresult=e=>{const spoken=e.results[0][0].transcript;setDraft(v=>(v?v+' ':'')+spoken);setStatus('Voice captured. Press Send when ready.');};
+  rec.onerror=()=>setStatus('Microphone error. Check browser permission and try again.');
+  rec.onend=()=>setListening(false);
+  try{rec.start();}catch(e){setListening(false);setStatus('Could not start microphone. Try again.');}
+ };
+ const speak=text=>{
+  if(!('speechSynthesis' in window)){setStatus('Read aloud is not supported in this browser.');return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang==='hi'?'hi-IN':lang==='en'?'en-IN':'mr-IN';
+  window.speechSynthesis.speak(u);
+ };
 
-   <!-- USER PROFILE -->
-   <section class="bg-white border rounded-2xl p-5 shadow-sm">
-     <div class="flex items-center gap-4">
-       <div class="w-16 h-16 rounded-full bg-[#102A56] text-white
-                   flex items-center justify-center text-2xl font-bold">
-         ${(me.name || 'U').charAt(0).toUpperCase()}
-       </div>
-       <div>
-         <h3 class="font-bold text-lg text-[#102A56]">User Profile</h3>
-         <p class="text-sm text-slate-600">${me.name || 'User'}</p>
-         <p class="text-xs text-slate-400">Logged-in account</p>
-       </div>
-     </div>
-     <p class="text-xs text-slate-500 mt-4">
-       Your account details are associated with your signed-in session.
-     </p>
-   </section>
-
-   <!-- SAFETY -->
-   <section class="bg-white border rounded-2xl p-5 shadow-sm">
-     <div class="flex gap-3 items-center">
-       <span class="text-2xl">🛡️</span>
-       <div>
-         <h3 class="font-bold text-[#102A56]">Safety & Privacy</h3>
-         <p class="text-xs text-slate-500">Responsible application usage</p>
-       </div>
-     </div>
-
-     <div class="mt-4 space-y-2 text-sm text-slate-600">
-       <p>✓ AI-generated messages undergo safety checks.</p>
-       <p>✓ Messages require human review and approval.</p>
-       <p>✓ Account activity is recorded in audit logs.</p>
-       <p>✓ Client information is scoped to the signed-in account.</p>
-     </div>
-
-     <button onClick=${()=>setTab(3)}
-       class="mt-4 rounded-lg bg-[#102A56] text-white px-4 py-2 text-sm font-semibold">
-       Open Safety Center →
-     </button>
-   </section>
-
-   <!-- HOW TO USE -->
-   <section class="bg-white border rounded-2xl p-5 shadow-sm">
-     <h3 class="font-bold text-[#102A56] text-lg mb-3">
-       📘 How to Use NiveshMitra
-     </h3>
-
-     ${[
-       ['01','Dashboard','Give a task to the AI Agent and review its plan.'],
-       ['02','Clients','Add clients manually or import a CSV file.'],
-       ['03','Work','Generate follow-up messages for selected clients.'],
-       ['04','Safety','Review compliance checks and activity logs.'],
-       ['05','Calendar','Track upcoming renewals and business insights.'],
-       ['06','Assistant','Use voice commands and access help.']
-     ].map(x=>html`
-       <div class="flex gap-3 py-3 border-t">
-         <div class="w-9 h-9 shrink-0 rounded-lg bg-teal-50 text-teal-700
-                     flex items-center justify-center font-bold text-sm">
-           ${x[0]}
-         </div>
-         <div>
-           <b class="text-sm text-[#102A56]">${x[1]}</b>
-           <p class="text-xs text-slate-500 mt-1">${x[2]}</p>
-         </div>
-       </div>
-     `)}
-   </section>
-
-   <!-- HELP AND SUPPORT -->
-   <section class="bg-white border rounded-2xl p-5 shadow-sm">
-     <h3 class="font-bold text-[#102A56] text-lg mb-3">
-       ❓ Help & Support
-     </h3>
-
-     ${[
-       ['How does the AI Agent work?',
-        'Enter a task in the dashboard. The agent plans actions, generates messages and checks applicable rules.'],
-       ['Are messages sent automatically?',
-        'No. Messages enter an approval workflow and require human approval.'],
-       ['How do I add clients?',
-        'Open Clients and use the available client creation or CSV import options.'],
-       ['Where can I check renewals?',
-        'Open Calendar to view renewal dates and insights.'],
-       ['How do I change language?',
-        'Use the language preference below to switch between Marathi and English.']
-     ].map(x=>html`
-       <details class="border-t py-3">
-         <summary class="cursor-pointer text-sm font-semibold text-[#102A56]">
-           ${x[0]}
-         </summary>
-         <p class="text-sm text-slate-600 mt-2">${x[1]}</p>
-       </details>
-     `)}
-   </section>
-
-   <!-- PREFERENCES -->
-   <section class="bg-white border rounded-2xl p-5 shadow-sm">
-     <h3 class="font-bold text-[#102A56] text-lg">⚙ Preferences</h3>
-
-     <div class="flex justify-between items-center mt-4 gap-3">
-       <div>
-         <b class="text-sm">Application Language</b>
-         <p class="text-xs text-slate-500">Choose your preferred language</p>
-       </div>
-       <button onClick=${()=>setLang(lang==='mr'?'en':'mr')}
-         class="border rounded-lg px-4 py-2 text-sm font-semibold">
-         ${lang==='mr'?'मराठी':'English'}
-       </button>
-     </div>
-
-<div class="flex justify-between items-center gap-3 mt-4 border-t pt-4">
-  <div>
-    <b class="text-sm">Appearance</b>
-    <p class="text-xs text-slate-500">
-      Change application theme
-    </p>
-  </div>
-
-  <button
-    onClick=${()=>setTheme(theme==='light'?'dark':'light')}
-    class="rounded-xl px-4 py-2 text-sm font-semibold
-           border border-slate-300 bg-slate-100">
-
-    ${theme==='light'?'🌙 Dark Mode':'☀️ Light Mode'}
-
-  </button>
-</div>
-
-   </section>
-
-   <!-- ABOUT -->
-   <section class="bg-white border rounded-2xl p-5 shadow-sm">
-     <h3 class="font-bold text-[#102A56] text-lg">ℹ About NiveshMitra</h3>
-     <p class="text-sm text-slate-600 mt-2">
-       NiveshMitra is an AI-assisted client follow-up and renewal
-       management application with compliance checks and human approval.
-     </p>
-     <p class="text-xs text-slate-400 mt-3">
-       Application: NiveshMitra
-     </p>
-   </section>
-
-   <!-- LOGOUT -->
-   <section class="bg-white border border-red-100 rounded-2xl p-5">
-     <h3 class="font-bold text-red-700">Account Actions</h3>
-     <p class="text-xs text-slate-500 mt-1">
-       Sign out from your current account.
-     </p>
-     <button onClick=${onLogout}
-       class="mt-3 bg-red-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold">
-       Logout
-     </button>
-   </section>
-
+ return html`<div class="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
+  ${open?html`<section class="w-[min(94vw,430px)] h-[min(78vh,650px)] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+   <header class="bg-[#102A56] text-white px-3 py-3 flex items-center justify-between gap-2">
+    <div class="min-w-0"><b class="dv">✦ NiveshMitra AI</b><p class="text-xs text-blue-100">Marathi · Hindi · English</p></div>
+    <div class="flex items-center gap-1 shrink-0">
+     <button type="button" onClick=${createConversation} class="text-xs bg-white/15 hover:bg-white/25 rounded-lg px-2 py-2">+ New</button>
+     <button type="button" onClick=${()=>setShowHistory(v=>!v)} class="text-xs bg-white/15 hover:bg-white/25 rounded-lg px-2 py-2">History</button>
+     <button type="button" onClick=${()=>setOpen(false)} class="text-xl px-2" aria-label="Close chat">×</button>
+    </div>
+   </header>
+   ${showHistory?html`<div class="flex-1 overflow-y-auto p-3 bg-slate-50">
+    <div class="flex items-center justify-between mb-3"><b class="text-sm text-slate-800">Your Chat History</b><button type="button" onClick=${loadConversations} class="text-xs text-blue-700">Refresh</button></div>
+    ${conversations.length?conversations.map(c=>html`<button type="button" onClick=${()=>openConversation(c.id)} class="w-full text-left bg-white border rounded-xl p-3 mb-2 hover:border-blue-400"><span class="block text-sm font-semibold text-slate-800 truncate">${c.title||'New Chat'}</span><span class="block text-xs text-slate-500 mt-1">${c.updated_at||''}</span></button>`):html`<p class="text-sm text-slate-500">No previous chats yet.</p>`}
+    <button type="button" onClick=${()=>setShowHistory(false)} class="mt-2 text-sm text-blue-700">Back to chat</button>
+   </div>`:html`<div class="flex-1 overflow-y-auto p-3 space-y-3 bg-slate-50">
+    ${messages.map(m=>html`<div class=${'flex '+(m.role==='user'?'justify-end':'justify-start')}><div class=${'max-w-[88%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap '+(m.role==='user'?'bg-[#102A56] text-white':'bg-white border text-slate-800')}>
+     ${m.content}
+     ${m.actions?.length?html`<p class="text-[11px] text-teal-700 mt-2">Tools used: ${m.actions.map(a=>a.tool).join(', ')}</p>`:''}
+     ${m.role==='assistant'?html`<button type="button" onClick=${()=>speak(m.content)} class="block text-[11px] text-blue-700 mt-2">🔊 Read aloud</button>`:''}
+    </div></div>`)}
+    ${busy?html`<div class="text-xs text-slate-500">AI is thinking...</div>`:''}
+   </div>`}
+   ${status?html`<p class="px-3 py-1 text-xs text-amber-700 bg-amber-50">${status}</p>`:''}
+   ${!showHistory?html`<form onSubmit=${e=>{e.preventDefault();send();}} class="p-3 border-t flex items-center gap-2">
+    <button type="button" onClick=${startVoice} disabled=${listening||busy} title="Voice input" class="border rounded-xl px-3 py-2 text-sm disabled:opacity-50">${listening?'Listening...':'🎙'}</button>
+    <input value=${draft} onInput=${e=>setDraft(e.target.value)} placeholder="Ask anything..." class="min-w-0 flex-1 border rounded-xl px-3 py-2 text-sm"/>
+    <button disabled=${busy||!draft.trim()} class="bg-[#102A56] text-white rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-50">Send</button>
+   </form>`:''}
+   <p class="px-3 pb-2 text-[10px] text-slate-400">AI can make mistakes. Financial decisions need a qualified professional. Voice input is sent only after you press Send.</p>
+  </section>`:''}
+  <button onClick=${()=>setOpen(!open)} class="rounded-full bg-[#102A56] text-white shadow-xl px-5 py-3 font-bold flex items-center gap-2 border-2 border-white"><span class="text-xl">✦</span>${open?'Close AI':'Chat with AI'}</button>
  </div>`;
 }
-
-
 function App() {
- const [lang,setLang]=useState('mr');
-const t = TXT[lang] || TXT.en;
-const A = NEW[lang] || NEW.en;
- const [tab,setTab]=useState(0),[mode,setMode]=useState(''),[me,setMe]=useState(null),[authView,setAuthView]=useState('login'); 
- const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
- const [profileMenuOpen,setProfileMenuOpen]=useState(false);
-
-const [theme,setTheme] = useState(
-  localStorage.getItem('niveshTheme') || 'light'
-);
-
-useEffect(()=>{
-  document.documentElement.classList.toggle('dark',theme==='dark');
-  localStorage.setItem('niveshTheme',theme);
-},[theme]);
-
+ const [lang,setLang]=useState('mr'),t=TXT[lang],A=NEW[lang];
+ const [tab,setTab]=useState(0),[mode,setMode]=useState(''),[me,setMe]=useState(null),[authView,setAuthView]=useState('welcome');
  useEffect(()=>{fetch('/api/me').then(r=>r.json()).then(d=>setMe(d.error?false:d));J('/api/mode').then(d=>setMode(d.mode));},[]);
  useEffect(()=>{
   if(!me)return;
@@ -1370,214 +488,23 @@ useEffect(()=>{
  if(me===null)return html`<p class="p-6 dv">लोड होत आहे…</p>`;
  if(me===false)return html`<${Auth} lang=${lang} setLang=${setLang} initialView=${authView}/>`;
  const logout=()=>post('/api/logout',{}).then(()=>{setAuthView('login');setMe(false);history.replaceState(null,'',location.pathname);});
- 
- const switchAccount=()=>post('/api/logout',{}).then(()=>{
-  setAuthView('welcome');
-  setProfileMenuOpen(false);
-  setTab(0);
-  setMe(false);
-  history.replaceState(null,'',location.pathname);
-});
-
- const nav=[
- ['🏠','Home'],
- ['👥',A.nav[1][1]],
- ['🗓️','Work'],
- ['🛡️','Safety'],
- ['📆','Calendar'],
- ['🎙️','Assistant'],
- ['⚙️','Settings']
-];
+ const nav=[['🏠','Home'],['👥',A.nav[1][1]],['🗓️','Work'],['🛡️','Safety'],['📆','Calendar'],['🎙️','Assistant']];
  const page=tab===0?html`<${Work} key=${lang} t=${t} A=${A} lang=${lang} name=${me.name}/>`
   :tab===1?html`<${Clients} t=${t} A=${A} onBack=${logout}/>`
   :tab===2?html`<${FollowupStudio} lang=${lang} A=${A} t=${t}/>`
   :tab===3?html`<${SafetyLogs} lang=${lang} A=${A} t=${t}/>`
   :tab===4?html`<${CalendarInsights} lang=${lang}/>`
-  
-  :tab===5
- ?html`<${AssistantSupport}
-    lang=${lang}
-    setLang=${setLang}
-    onLogout=${logout}
-    name=${me.name}
-    onRunCommand=${()=>setTab(0)}
-  />`
- :html`<${SettingsPage}
-    me=${me}
-    lang=${lang}
-    setLang=${setLang}
-    setTab=${setTab}
-    onLogout=${logout}
-    theme=${theme}
-    setTheme=${setTheme}
-  />`;
-
-return html`<div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-3">
-
-  <!-- TOP HEADER -->
-  <header class="bg-white/90 border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm mb-4">
-
-    <div class="flex items-center gap-2 text-xl font-bold text-[#102A56]">
-      <svg width="34" height="34" viewBox="0 0 34 34">
-        <rect width="34" height="34" rx="9" fill="#102A56"/>
-        <path d="M9 24V10l16 14V10" fill="none"
-          stroke="#5FD3C8" stroke-width="3" stroke-linecap="round"/>
-      </svg>
-      NiveshMitra
-    </div>
-
-    <div class="flex items-center gap-2">
-      <span class="hidden sm:inline text-xs text-slate-500">${me.name}</span>
-
-      <button onClick=${()=>setLang(lang==='mr'?'en':'mr')}
-        class="dv rounded-lg border border-slate-300 bg-white px-3 h-9 text-sm font-semibold">
-        ${lang==='mr'?'English':'मराठी'}
-      </button>
-
-      <button onClick=${logout}
-        class="dv rounded-lg bg-[#102A56] text-white px-3 h-9 text-sm font-semibold">
-        ${A.logout}
-      </button>
-    </div>
+  :html`<${AssistantSupport} lang=${lang} setLang=${setLang} onLogout=${logout} name=${me.name} onRunCommand=${()=>setTab(0)}/>`;
+ return html`<div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3 space-y-4">
+  <header class="bg-white/90 border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+   <div class="flex items-center gap-2 text-xl font-bold text-[#102A56]"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#102A56"/><path d="M9 24V10l16 14V10" fill="none" stroke="#5FD3C8" stroke-width="3" stroke-linecap="round"/></svg>NiveshMitra</div>
+   <div class="flex items-center gap-2"><span class="hidden sm:inline text-xs text-slate-500">${me.name}</span><button onClick=${()=>setLang(lang==='mr'?'en':'mr')} class="dv rounded-lg border border-slate-300 bg-white px-3 h-9 text-sm font-semibold">${lang==='mr'?'English':'मराठी'}</button><button onClick=${logout} class="dv rounded-lg bg-[#102A56] text-white px-3 h-9 text-sm font-semibold">${A.logout}</button></div>
   </header>
-
-  <!-- SIDEBAR + MAIN CONTENT -->
-  <div class="flex flex-col md:flex-row items-start gap-4">
-
-    <!-- LEFT SIDEBAR -->
-    <aside class=${'w-full md:sticky md:top-3 md:self-start shrink-0 transition-all duration-200 '+
-      (sidebarCollapsed?'md:w-[76px]':'md:w-[230px]')}>
-
-      <div class="bg-[#102A56] rounded-2xl p-3 shadow-sm">
-
-
-
-
-<!-- USER PROFILE DROPDOWN -->
-<div class="mb-4">
-
-  <button
-    onClick=${()=>setProfileMenuOpen(v=>!v)}
-    class="w-full p-3 rounded-xl bg-white/10
-           border border-white/10 hover:bg-white/15
-           flex items-center gap-3 text-left">
-
-    <div class="w-12 h-12 shrink-0 rounded-full
-                bg-[#5FD3C8] text-[#102A56]
-                flex items-center justify-center
-                text-xl font-bold">
-
-      ${(me.name || 'U').charAt(0).toUpperCase()}
-
-    </div>
-
-    ${!sidebarCollapsed ? html`
-      <div class="flex-1 min-w-0">
-        <p class="text-white font-bold text-sm break-words">
-          ${me.name}
-        </p>
-        <p class="text-teal-200 text-xs mt-1">
-          NiveshMitra User
-        </p>
-      </div>
-      <span class="text-white">
-        ${profileMenuOpen?'⌃':'⌄'}
-      </span>
-    ` : ''}
-
-  </button>
-
-  ${profileMenuOpen && !sidebarCollapsed ? html`
-
-    <div class="mt-2 p-3 rounded-xl bg-[#1D416C]
-                border border-white/10 space-y-2">
-
-      <p class="text-white text-sm font-bold break-words px-2">
-        ${me.name}
-      </p>
-
-      <div class="border-t border-white/20 my-2"></div>
-
-      <button
-        onClick=${switchAccount}
-        class="w-full text-left text-white text-sm
-               p-3 rounded-lg hover:bg-white/10
-               flex items-center gap-3">
-
-        <span>👥</span>
-        <span>Switch Account</span>
-
-      </button>
-
-      <button
-        onClick=${logout}
-        class="w-full text-left text-red-200 text-sm
-               p-3 rounded-lg hover:bg-red-500/20
-               flex items-center gap-3">
-
-        <span>↪</span>
-        <span>Logout</span>
-
-      </button>
-
-    </div>
-
-  `:''}
-
-</div>
-
-
-        <!-- COLLAPSE BUTTON -->
-        <div class="hidden md:flex justify-end mb-2">
-          <button
-            onClick=${()=>setSidebarCollapsed(v=>!v)}
-            class="rounded-lg px-2 py-1 text-white hover:bg-white/10">
-            ${sidebarCollapsed?'☰':'⇤'}
-          </button>
-        </div>
-
-        <!-- NAVIGATION -->
-        <nav class="flex md:flex-col gap-2 overflow-x-auto md:overflow-visible">
-
-          ${nav.map((n,i)=>html`
-            <button
-              title=${sidebarCollapsed?n[1]:''}
-              onClick=${()=>setTab(i)}
-              class=${'dv shrink-0 md:w-full min-w-[105px] md:min-w-0 h-12 rounded-xl flex items-center gap-2 px-3 font-bold text-sm transition '+
-              (sidebarCollapsed?'md:justify-center md:px-2':'md:justify-start')+
-              ' justify-center '+
-              (tab===i
-                ?'bg-white text-[#102A56] shadow-md'
-                :'text-white hover:bg-white/10')}>
-
-              <span class="text-lg">${n[0]}</span>
-
-              ${!sidebarCollapsed
-                ?html`<span class="truncate">${n[1]}</span>`
-                :''}
-
-            </button>
-          `)}
-
-        </nav>
-      </div>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="flex-1 min-w-0 w-full space-y-4">
-
-      ${page}
-
-      <footer class="dv text-xs text-slate-400 text-center py-2">
-        ${mode==='llm'?A.modeLLM:A.modeDemo} · ${A.demoNote}
-      </footer>
-
-    </main>
-
-  </div>
-</div>`;
-
-
-  }
+  <nav class="flex gap-2 overflow-x-auto pb-1">${nav.map((n,i)=>html`<button onClick=${()=>setTab(i)} class=${'dv shrink-0 min-w-[105px] sm:min-w-[120px] h-14 rounded-xl flex items-center justify-center gap-2 px-3 font-bold text-sm transition '+(tab===i?'bg-[#102A56] text-white shadow-md':'bg-white border border-slate-200 text-[#102A56] hover:border-teal-400')}><span class="text-lg">${n[0]}</span>${n[1]}</button>`)}</nav>
+  ${page}
+  <${ChatAssistant} lang=${lang} setMode=${setMode}/>
+   <footer class="dv text-xs text-slate-400 text-center py-2">Provider: ${mode==='llm'?'Gemini AI · Primary':mode==='groq'?'Groq AI · Backup':mode==='offline'?'Offline mode · Local features available':'Checking AI status...'}</footer>
+ </div>`;
+}
 render(html`<${App}/>`, document.getElementById('app'));
 </script></body></html>

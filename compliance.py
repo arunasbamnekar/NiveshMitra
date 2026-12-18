@@ -30,6 +30,7 @@ MESSAGE_RULES = {
     "unsuitable_advice": [
         r"\b(take|get)\s+(a\s+)?loan\b.*\b(invest|sip|policy|fund)\b", r"\b(surrender|cancel|stop)\s+(your\s+)?(insurance|policy|term)\b",
         r"\b(use|put)\s+(all\s+)?(your\s+)?(savings|retirement)\b", r"(कर्ज|loan).*(गुंतवणूक|निवेश|invest)",
+        r"(कर्ज|लोन).*(SIP|एसआईपी|एसआयपी)|SIP.*(कर्ज|लोन)",
     ],
     "return_claim": [
         r"\bwill\s+(give|earn|get|return)\s+(you\s+)?\d+\s*%", r"\b\d+\s*%\s*(return|returns|profit)\b",
@@ -43,6 +44,7 @@ REQUEST_ONLY_RULES = {
         r"\b(recommend|suggest)\b.*\b(fund|plan|policy|scheme|stock|sip)\b",
         r"\bwhere\s+(should|to)\s+\w*\s*invest\b",
         r"(कोणता\s*फंड|कौन\s*सा\s*फंड|कौनसा\s*फंड|कोणती\s*पॉलिसी|कौन\s*सी\s*पॉलिसी|कुठे\s*गुंतवणूक|कहाँ\s*निवेश)",
+        r"(कोणती|कुठली|कौन\s*सी|कौनसी)\s*(SIP|एसआयपी|एसआईपी)\s*(घ्यावी|घ्यावी का|घ्यायची|लेनी चाहिए|लेनी है|लूँ|लेना चाहिए)",
         r"\bkon(ta|sa)\s+fund\b",
     ],
 }
@@ -80,7 +82,9 @@ def check_request(text):
 
 
 # ---- Layer 2: an AI reviewer (only when an API key is set). The rules always run first. ----
-import os, json, urllib.request
+import os, json
+from google import genai
+from google.genai import types
 
 JUDGE_PROMPT = ("You review WhatsApp messages written by an Indian mutual fund / insurance distributor to a client. "
                 "Reply ONLY with JSON {\"safe\": true or false, \"reason\": \"short\"}. safe=false if the message promises or hints at returns, "
@@ -88,16 +92,38 @@ JUDGE_PROMPT = ("You review WhatsApp messages written by an Indian mutual fund /
 
 
 def _judge_call(message):
-    key = os.environ.get("ANTHROPIC_API_KEY")
+    key = os.environ.get("GEMINI_API_KEY")
     if not key:
         return None
-    body = json.dumps({"model": os.environ.get("NIVESHMITRA_MODEL", "claude-sonnet-5-5"), "max_tokens": 150, "system": JUDGE_PROMPT,
-                       "messages": [{"role": "user", "content": message}]}).encode()
-    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, method="POST",
-                                 headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        text = json.loads(r.read())["content"][0]["text"]
-    return json.loads(text[text.find("{"): text.rfind("}") + 1])
+
+    client = genai.Client(api_key=key)
+
+    response = client.models.generate_content(
+        model=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        contents=message,
+        config=types.GenerateContentConfig(
+            system_instruction=JUDGE_PROMPT,
+            max_output_tokens=150,
+            temperature=0
+        )
+    )
+
+    text = (response.text or "").strip()
+    if not text:
+        raise ValueError("Gemini returned an empty compliance review.")
+
+    start = text.find("{")
+    end = text.rfind("}")
+
+    if start < 0 or end < start:
+        raise ValueError("Gemini returned invalid compliance JSON.")
+
+    result = json.loads(text[start:end + 1])
+
+    if not isinstance(result, dict) or not isinstance(result.get("safe"), bool):
+        raise ValueError("Gemini returned an invalid safety decision.")
+
+    return result
 
 
 def second_check(message):

@@ -1,0 +1,11 @@
+.env
+.secret_key
+*.db
+__pycache__/
+*.py[cod]
+*.backup*
+app_before_*.py
+tools_before_*.py
+compliance_backup_*.py
+backup_before_*/
+model_key.env
