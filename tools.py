@@ -37,20 +37,57 @@ def check_renewals(uid, days=7):
     return {"window_days": int(days), "count": len(rows), "clients": rows}
 
 
-def rank_clients(uid, client_ids):
-    conn = get_conn(); out = []
-    for cid in client_ids:
-        r = conn.execute("SELECT * FROM clients WHERE id=? AND user_id=?", (cid, uid)).fetchone()
-        if not r:
-            continue
-        d = _row(r)
-        score = max(0, 10 - d["days_left"]) * 10 + min(d["last_contacted_days_ago"] / 10, 10) + min(d["amount"] / 1000, 10)
-        d["priority_score"] = round(score, 1)
-        d["reason"] = f"renews in {d['days_left']} day(s); last contacted {d['last_contacted_days_ago']} days ago"
-        out.append(d)
-    conn.close()
-    out.sort(key=lambda x: -x["priority_score"])
-    return {"ranked": out}
+def rank_clients(uid, client_ids=None):
+    conn = get_conn()
+    ranked = []
+    consent_pending = []
+
+    try:
+        rows = conn.execute(
+            "SELECT * FROM clients WHERE user_id=?",
+            (uid,)
+        ).fetchall()
+
+        for r in rows:
+            d = _row(r)
+
+            if not d["consent"]:
+                d["priority_score"] = 0
+                d["communication_allowed"] = False
+                d["reason"] = "Consent missing. Do not contact until consent is obtained."
+                consent_pending.append(d)
+                continue
+
+            d["communication_allowed"] = True
+            d["priority_score"] = 0
+            d["reason"] = (
+                f"Renews in {d['days_left']} day(s); "
+                f"last contacted {d['last_contacted_days_ago']} days ago"
+            )
+            ranked.append(d)
+
+    finally:
+        conn.close()
+
+    ranked.sort(key=lambda x: (
+        x["days_left"],
+        -x["last_contacted_days_ago"],
+        -x["amount"]
+    ))
+
+    consent_pending.sort(key=lambda x: x["days_left"])
+
+    return {
+        "total_clients": len(ranked) + len(consent_pending),
+        "ranked_count": len(ranked),
+        "ranked": ranked,
+        "consent_pending_count": len(consent_pending),
+        "consent_pending": consent_pending,
+        "communication_note": (
+            "Only clients with consent may be contacted. "
+            "Never contact clients in consent_pending."
+        )
+    }
 
 
 _LABEL = {"mr": {"SIP": "SIP हप्ता", "Insurance": "पॉलिसी प्रीमियम"}, "hi": {"SIP": "SIP किस्त", "Insurance": "पॉलिसी प्रीमियम"}}
@@ -115,11 +152,26 @@ def schedule_message(uid, client_id, message, send_date=None):
 
 
 def approve_message(uid, message_id):
-    """Human action (not exposed to the agent). Only the owner can approve."""
+    """Human action (not exposed to the agent). Re-check ownership and current consent."""
     conn = get_conn()
-    cur = conn.execute("UPDATE scheduled_messages SET status='approved_scheduled' WHERE id=? AND user_id=?", (message_id, uid))
-    conn.commit(); n = cur.rowcount; conn.close()
-    return {"status": "approved_scheduled" if n else "not_found", "scheduled_id": message_id}
+    row = conn.execute(
+        "SELECT m.id, m.client_id, m.status, c.consent FROM scheduled_messages m "
+        "JOIN clients c ON c.id=m.client_id AND c.user_id=m.user_id "
+        "WHERE m.id=? AND m.user_id=?", (message_id, uid)
+    ).fetchone()
+    if not row:
+        conn.close()
+        return {"status": "not_found", "scheduled_id": message_id}
+    if not row["consent"]:
+        conn.execute("UPDATE scheduled_messages SET status='rejected' WHERE id=? AND user_id=?", (message_id, uid))
+        conn.commit(); conn.close()
+        return {"status": "rejected", "reason": "client consent is missing or was withdrawn", "scheduled_id": message_id}
+    if row["status"] != "pending_approval":
+        conn.close()
+        return {"status": row["status"], "scheduled_id": message_id}
+    conn.execute("UPDATE scheduled_messages SET status='approved_scheduled' WHERE id=? AND user_id=?", (message_id, uid))
+    conn.commit(); conn.close()
+    return {"status": "approved_scheduled", "scheduled_id": message_id}
 
 
 TOOLS = {"search_clients": search_clients, "check_renewals": check_renewals, "rank_clients": rank_clients,
@@ -131,8 +183,8 @@ TOOL_SCHEMAS = [
                       "product_type": {"type": "string"}, "limit": {"type": "integer"}}}},
     {"name": "check_renewals", "description": "List clients whose SIP date or policy premium falls within the next N days.",
      "input_schema": {"type": "object", "properties": {"days": {"type": "integer"}}, "required": ["days"]}},
-    {"name": "rank_clients", "description": "Rank clients by urgency (days left, time since last contact, amount).",
-     "input_schema": {"type": "object", "properties": {"client_ids": {"type": "array", "items": {"type": "integer"}}}, "required": ["client_ids"]}},
+    {"name": "rank_clients", "description": "Rank all clients belonging to the signed-in user by renewal urgency. Consent-pending clients are returned separately and must never be contacted.",
+     "input_schema": {"type": "object", "properties": {}, "required": []}},
     {"name": "draft_message", "description": "Get a factual follow-up draft in the client's language (Marathi or Hindi). You may improve the wording but keep it factual.",
      "input_schema": {"type": "object", "properties": {"client_id": {"type": "integer"}, "style": {"type": "string", "enum": ["friendly", "persuasive"]}}, "required": ["client_id"]}},
     {"name": "compliance_check", "description": "Check a message for guaranteed returns, product recommendations, pressure tactics or unsuitable advice. Always run before scheduling.",
