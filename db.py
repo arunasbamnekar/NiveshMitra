@@ -1,3 +1,4 @@
+
 """SQLite database with SYNTHETIC client data (no real people, no real phone numbers)."""
 import sqlite3, random, datetime, os
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -23,10 +24,28 @@ def get_conn():
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password_hash TEXT, display_name TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS clients (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT, language TEXT, phone TEXT,
-  product_type TEXT, product_name TEXT, amount INTEGER, renewal_date TEXT, last_contacted_days_ago INTEGER, consent INTEGER DEFAULT 1);
+  product_type TEXT, product_name TEXT, amount INTEGER, renewal_date TEXT, last_contacted_days_ago INTEGER, consent INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS scheduled_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, client_id INTEGER, message TEXT,
   send_date TEXT, status TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, ts TEXT, run_id TEXT, event TEXT, detail TEXT);
+
+CREATE TABLE IF NOT EXISTS chat_conversations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    title TEXT NOT NULL DEFAULT 'New Chat',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    conversation_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    role TEXT NOT NULL,
+    content TEXT NOT NULL,
+    actions_json TEXT,
+    created_at TEXT NOT NULL
+);
 """
 
 
@@ -37,7 +56,23 @@ def init_db(force=False):
         c = sqlite3.connect(DB_PATH); cols = [r[1] for r in c.execute("PRAGMA table_info(clients)")]; c.close()
         if cols and "user_id" not in cols:
             os.replace(DB_PATH, DB_PATH + ".old")
-    c = get_conn(); c.executescript(SCHEMA); c.commit(); c.close()
+    c = get_conn(); c.executescript(SCHEMA)
+    # Migrate older databases so omitted consent can never default to permission.
+    info = c.execute("PRAGMA table_info(clients)").fetchall()
+    consent_col = next((r for r in info if r["name"] == "consent"), None)
+    if consent_col and str(consent_col["dflt_value"]).strip("'\"") == "1":
+        c.executescript("""
+        CREATE TABLE clients_new (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT, language TEXT, phone TEXT,
+          product_type TEXT, product_name TEXT, amount INTEGER, renewal_date TEXT,
+          last_contacted_days_ago INTEGER, consent INTEGER NOT NULL DEFAULT 0
+        );
+        INSERT INTO clients_new (id,user_id,name,language,phone,product_type,product_name,amount,renewal_date,last_contacted_days_ago,consent)
+        SELECT id,user_id,name,language,phone,product_type,product_name,amount,renewal_date,last_contacted_days_ago,consent FROM clients;
+        DROP TABLE clients;
+        ALTER TABLE clients_new RENAME TO clients;
+        """)
+    c.commit(); c.close()
 
 
 def seed_sample(conn, uid):
