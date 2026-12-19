@@ -1,7 +1,7 @@
 """NiveshMitra Agent: plans, picks tools, executes, self-corrects, and logs every step.
 
 Two modes:
-  llm      - a real LLM (Anthropic API, tool calling) does the reasoning and chooses tools.
+  llm      - a real LLM (Google Gemini API, tool calling) does the reasoning and chooses tools.
   offline  - a scripted planner for testing without an API key. It follows the same tool
              loop but its 'reasoning' is fixed rules, NOT a language model.
 """
@@ -9,21 +9,23 @@ import os, re, json, uuid, time, datetime, urllib.request, urllib.error
 from db import get_conn, init_db
 from tools import TOOLS, TOOL_SCHEMAS
 from compliance import check_request
+from google import genai
+from google.genai import types
 
-MODEL = os.environ.get("NIVESHMITRA_MODEL", "claude-sonnet-5-5")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 MAX_STEPS = 14
 
 SYSTEM_PROMPT = """You are NiveshMitra Agent, an assistant for a small-town mutual fund distributor / insurance agent in India.
-Work autonomously toward the goal using the tools.
-
+Clients speak Marathi or Hindi. Work autonomously toward the goal using the tools.
 Rules:
 1. Start with a short numbered plan, then execute it with tool calls.
-2. Write messages in each client's recorded language.
-3. ALWAYS run compliance_check on a message before schedule_message.
-4. Never recommend, compare or suggest buying/selling/switching products.
-5. Never promise or hint at returns. Never use pressure language.
-6. Messages are only scheduled for the distributor's approval.
-7. Write all user-facing plans, explanations, decisions, refusals and final summaries in the response language specified by the user. Do not force English summaries."""
+2. Use check_renewals, rank_clients and draft_message to prepare follow-ups. Write messages in the client's language.
+3. ALWAYS run compliance_check on a message before schedule_message. If it fails, rewrite the message and check again.
+4. Never recommend, compare or suggest buying/selling/switching products. Never promise or hint at returns. No pressure language.
+   If asked to, refuse politely and say a licensed advisor should be consulted.
+5. If a tool returns nothing useful (for example no renewals), adapt (for example widen the date window) and say why.
+6. Messages are only scheduled for the distributor's approval. Finish with a short summary in English."""
+
 
 def log(run_id, event, detail, uid=None):
     conn = get_conn()
@@ -64,10 +66,10 @@ class Run:
 # ---------------- offline (scripted) planner ----------------
 def _days_from_goal(goal):
     g = goal.lower()
-    m = re.search(r"(\d+)\s*(day|days|दिवस|दिन)", g)
+    m = re.search(r"(\d+)\s*(day|days|à¤¦à¤¿à¤µà¤¸|à¤¦à¤¿à¤¨)", g)
     if m: return int(m.group(1))
-    if "today" in g or "आज" in g: return 1
-    if "month" in g or "महिन" in g: return 30
+    if "today" in g or "à¤†à¤œ" in g: return 1
+    if "month" in g or "à¤®à¤¹à¤¿à¤¨" in g: return 30
     return 7
 
 
@@ -109,160 +111,126 @@ def run_offline(run, top_n=5):
     run.emit("final", text=run.final)
 
 
-# ---------------- LLM mode (Anthropic Messages API, tool calling) ----------------
-def call_llm(messages, system_prompt=None):
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    body = json.dumps({
-    "model": MODEL,
-    "max_tokens": 1500,
-    "system": system_prompt or SYSTEM_PROMPT,
-    "tools": TOOL_SCHEMAS,
-    "messages": messages
-    }).encode()
-    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, method="POST",
-                                 headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=90) as r:
-            return json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"LLM API error {e.code}: {e.read().decode()[:300]}")
 
+# ---------------- LLM mode (Gemini API, function calling) ----------------
 
+def call_llm(contents):
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY is missing.")
 
-def run_llm(run, llm=call_llm, response_language="mr"):
-    language_names = {
-        "mr": "Marathi",
-        "hi": "Hindi",
-        "en": "English"
-    }
+    client = genai.Client(api_key=key)
 
-    language_name = language_names.get(response_language, "Marathi")
+    declarations = [
+        types.FunctionDeclaration(
+            name=s["name"],
+            description=s.get("description", ""),
+            parameters=s.get("input_schema", {
+                "type": "object",
+                "properties": {}
+            })
+        )
+        for s in TOOL_SCHEMAS
+    ]
 
-    instruction = (
-        f"Respond to the distributor in {language_name}. "
-        "All plans, explanations, decisions and final summaries "
-        "must use this language. Keep client messages in their "
-        "recorded language."
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPT,
+        tools=[types.Tool(function_declarations=declarations)],
+        max_output_tokens=1500,
+        temperature=0.2
     )
 
-    messages = [{
-        "role": "user",
-        "content": (
-            f"Today is {datetime.date.today().isoformat()}. "
-            f"Goal from the distributor: {run.goal}\n"
-            f"{instruction}"
+    try:
+        return client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=contents,
+            config=config
         )
-    }]
+    except Exception as exc:
+        raise RuntimeError(f"Gemini API error: {str(exc)[:300]}") from exc
+
+
+def run_llm(run, llm=call_llm):
+    contents = [
+        types.Content(
+            role="user",
+            parts=[types.Part.from_text(
+                text=(
+                    f"Today is {datetime.date.today().isoformat()}. "
+                    f"Goal from the distributor: {run.goal}"
+                )
+            )]
+        )
+    ]
 
     first_text = True
 
     for _ in range(MAX_STEPS):
+        response = llm(contents)
 
-        if llm is call_llm:
-            resp = llm(
-                messages,
-                system_prompt=SYSTEM_PROMPT + "\n" + instruction
-            )
-        else:
-            resp = llm(
-                messages,
-                system_prompt=SYSTEM_PROMPT + "\n" + instruction
-            )
+        if not getattr(response, "candidates", None):
+            raise RuntimeError("Gemini returned no response candidates.")
 
-        messages.append({
-            "role": "assistant",
-            "content": resp["content"]
-        })
+        model_content = response.candidates[0].content
+        if model_content is None:
+            raise RuntimeError("Gemini returned an empty response.")
 
-        results = []
+        contents.append(model_content)
+        response_parts = model_content.parts or []
+        function_responses = []
+        function_called = False
+        final_text = []
 
-        for block in resp["content"]:
-
-            if block["type"] == "text" and block["text"].strip():
-                run.emit(
-                    "plan" if first_text else "thought",
-                    text=block["text"].strip()
-                )
-                first_text = False
-
-            elif block["type"] == "tool_use":
-                out = (
-                    run.call_tool(block["name"], block["input"])
-                    if block["name"] in TOOLS
-                    else {"error": "unknown tool"}
-                )
-
-                results.append({
-                    "type": "tool_result",
-                    "tool_use_id": block["id"],
-                    "content": json.dumps(
-                        out,
-                        ensure_ascii=False,
-                        default=str
+        for part in response_parts:
+            if part.text:
+                text_value = part.text.strip()
+                if text_value:
+                    run.emit(
+                        "plan" if first_text else "thought",
+                        text=text_value
                     )
-                })
+                    first_text = False
+                    final_text.append(text_value)
 
-        if resp.get("stop_reason") != "tool_use" or not results:
-            run.final = " ".join(
-                b["text"]
-                for b in resp["content"]
-                if b["type"] == "text"
-            ).strip()
+            function_call = part.function_call
+            if function_call and function_call.name:
+                function_called = True
+                name = function_call.name
+                args = dict(function_call.args or {})
 
+                if name in TOOLS:
+                    result = run.call_tool(name, args)
+                else:
+                    result = {"error": "Unknown tool"}
+
+                function_responses.append(
+                    types.Part.from_function_response(
+                        name=name,
+                        response={"result": result}
+                    )
+                )
+
+        if not function_called:
+            run.final = " ".join(final_text).strip()
+            if not run.final:
+                run.final = "The AI could not generate a final response."
             run.emit("final", text=run.final)
             return
 
-        messages.append({
-            "role": "user",
-            "content": results
-        })
+        contents.append(
+            types.Content(
+                role="user",
+                parts=function_responses
+            )
+        )
 
     run.final = "Stopped after the maximum number of steps."
     run.emit("final", text=run.final)
 
-
-
-def detect_response_language(text):
-    text = text or ""
-
-    # English: no Devanagari characters
-    if not re.search(r"[\u0900-\u097F]", text):
-        return "en"
-
-    # Common Marathi words
-    marathi_words = [
-        "आहे", "आहेत", "मला", "माझे", "माझ्या",
-        "करा", "करायचे", "काय", "नाही", "साठी",
-        "मध्ये", "तुम्ही", "माझा", "द्या"
-    ]
-
-    # Common Hindi words
-    hindi_words = [
-        "है", "हैं", "मुझे", "मेरा", "मेरी",
-        "करें", "क्या", "नहीं", "लिए", "में",
-        "आप", "चाहिए", "बताइए"
-    ]
-
-    marathi_score = sum(word in text for word in marathi_words)
-    hindi_score = sum(word in text for word in hindi_words)
-
-    if marathi_score > hindi_score:
-        return "mr"
-
-    if hindi_score > marathi_score:
-        return "hi"
-
-    return "mr"
-
-
-def run_agent(goal, uid, mode="auto", llm=None, on_event=None, response_language="mr"):
+def run_agent(goal, uid, mode="auto", llm=None, on_event=None):
     init_db()
-
-    if response_language == "auto":
-        response_language = detect_response_language(goal)
-
     if mode == "auto":
-        mode = "llm" if os.environ.get("ANTHROPIC_API_KEY") else "offline"
+        mode = "llm"
     run = Run(goal, mode, uid); run.cb = on_event
     run.emit("goal", text=goal)
     guard = check_request(goal)  # input guard, runs before any reasoning
@@ -280,14 +248,12 @@ def run_agent(goal, uid, mode="auto", llm=None, on_event=None, response_language
         return run.summary()
     if mode == "llm":
         try:
-            run_llm(
-    run,
-    llm or call_llm,
-    response_language=response_language
-)
-        except Exception as ex:  # safe fallback: plain template messages, still guarded
-            run.emit("decision", text="AI unavailable (" + str(ex)[:80] + "). Switching to safe template mode.")
-            run.mode = "offline"; run_offline(run)
+            run_llm(run, llm or call_llm)
+        except Exception as ex:
+            # Never pretend a scripted response is an LLM response.
+            run.emit("llm_error", text="LLM unavailable: " + str(ex)[:180])
+            run.final = "The AI model is currently unavailable. No automated fallback was used. Check your LLM API key, model name, quota and network connection, then try again."
+            run.emit("final", text=run.final)
     else:
         run_offline(run)
     return run.summary()
